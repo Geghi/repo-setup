@@ -4,7 +4,7 @@
   - a verbatim file changed (`templates/skills/*`, `templates/shared/*`, `templates/entrypoints/*`) → "copy X over Y";
   - a template changed → what changed and why, so the repo's filled copy can be adapted where it makes sense for that repo (never "re-copy the template");
   - a new template → "fill X into Y, as in `references/0N-*.md`".
-- Set-up repos pull changes from this checkout via `/ship`, and other machines via `git pull`: after any edit, ask the user to commit and push. Never leave changes here uncommitted.
+- Set-up repos pull changes from this checkout via `/repo-setup-ship`, and other machines via `git pull`: after any edit, ask the user to commit and push. Never leave changes here uncommitted.
 
 ## Where things go
 

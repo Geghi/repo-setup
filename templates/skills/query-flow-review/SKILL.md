@@ -19,7 +19,7 @@ Missing → ask.
 
 Two modes, resolved up front:
 
-- **Ship mode** — you are a reviewer inside a `/ship`-style round: report through
+- **Ship mode** — you are a reviewer inside a `/repo-setup-ship`-style round: report through
   the repo's reviewer output contract. Resolve `.agents/ship/references/output.md`
   from the target repository root; it is authoritative for severity, `finding` /
   `why` / `fix` shape, and `needs_user`. Never guess what it does not say.

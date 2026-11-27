@@ -9,7 +9,7 @@ Where a picked tool goes:
 
 - **static** (no running app) → a line under `.agents/ship.md` Commands; fast ones also in pre-commit.
 - **runtime** (needs the app up) → `.agents/verify.md` Gates, with a pass threshold.
-- **slow** (minutes, flaky, or costly) → a scheduled CI job, never `/ship`.
+- **slow** (minutes, flaky, or costly) → a scheduled CI job, never `/repo-setup-ship`.
 
 | Signal in the repo | Tool | Kind | Catches |
 |---|---|---|---|

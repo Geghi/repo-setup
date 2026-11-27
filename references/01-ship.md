@@ -1,11 +1,11 @@
 # Phase 1 — ship
 
-Goal: the repo has a working `/ship` pipeline.
+Goal: the repo has a working `/repo-setup-ship` pipeline.
 
-1. Inspect `.agents/ship.md`, `.agents/verify.md`, `.agents/ship/`, `.agents/pr/`, both runtimes' `skills/{ship,pr}/`, `.claude/agents/ship/` and `.agents/ship/agents/`, including symlinks and extra files.
-2. Any existing or partial installation → follow `changelog/v16.md` and `changelog/v15.md` in the repo-setup source checkout; preserve all repo choices, stop on unresolved conflicts, and never overwrite existing files. If `.agents/ship.md` exists, preserve its choices, complete or stop the migration, then end this phase without running the new-repo questionnaire. If config is missing, resolve existing files first and fill only missing configuration using the questionnaire below.
+1. Inspect `.agents/ship.md`, `.agents/verify.md`, `.agents/ship/`, `.agents/pr/`, both runtimes' `skills/{repo-setup-ship,ship,pr}/`, `.claude/agents/ship/` and `.agents/ship/agents/`, including symlinks and extra files.
+2. Any existing or partial installation → follow the v20 migration in `changelog/v20.md` in the repo-setup source checkout; preserve all repo choices, stop on unresolved conflicts, and never overwrite existing files. If `.agents/ship.md` exists, preserve its choices, complete or stop the migration, then end this phase without running the new-repo questionnaire. If config is missing, resolve existing files first and fill only missing configuration using the questionnaire below.
 3. For a new installation with no existing or partial files, copy `templates/shared/ship/` to `.agents/ship/` and `templates/shared/pr/` to `.agents/pr/`.
-   Copy each `templates/entrypoints/{ship,pr}/SKILL.md` to both `.claude/skills/{ship,pr}/SKILL.md` and `.agents/skills/{ship,pr}/SKILL.md` as ordinary files; never use symlinks.
+   Copy each `templates/entrypoints/{repo-setup-ship,pr}/SKILL.md` to both `.claude/skills/{repo-setup-ship,pr}/SKILL.md` and `.agents/skills/{repo-setup-ship,pr}/SKILL.md` as ordinary files; never use symlinks.
    Confirm every destination is absent before copying; an occupied destination is a conflict, not permission to overwrite.
 4. Run the guided setup below only when `.agents/ship.md` is absent.
 
@@ -35,7 +35,7 @@ a few at a time, not a wall — and let the user redirect:
 
 - **Base/working branch?** Always ask: many teams branch off and PR against `test`/`develop`, not the git default.
 - **Which reviewers?** The generalist is already covered — `templates/shared/ship/references/review-general.md`
-  runs on every `/ship` in every repo automatically, no setup, nothing to add to
+  runs on every `/repo-setup-ship` in every repo automatically, no setup, nothing to add to
   `ship.md` for it.
   **`review-tests` is the one to propose first**, and in most repos the answer is
   yes: test truthfulness is not a domain concern, it is what decides whether every
@@ -59,21 +59,21 @@ a few at a time, not a wall — and let the user redirect:
   PR, soften the template's paranoid calibration; if nobody does, keep it.
 - **Which test layers gate a run?** Unit is almost always there and always gates.
   Ask which other layers the repo has (integration, e2e, contract, DB/pgTAP,
-  visual, anything else step 1 found) and, for each, whether `/ship` must run it
+  visual, anything else step 1 found) and, for each, whether `/repo-setup-ship` must run it
   as a gate: what it needs to run (local stack, DB, browser), when it applies
   (always, or only if the diff touches certain paths), and what happens when its
   dependency isn't up (blocking, or "not run" in the report — never "passed").
   A layer left out is written under "Never run automatically" with why.
 - **Extra gates?** Read `references/gate-tools.md`, match it against what step 1 found, and propose the 2–4 that fit best, one line each on what they'd catch here. The user picks; add nothing they didn't.
-- **Reviewer levels and runtimes.** Configure `.agents/ship.md` with `light` and `standard` model/effort mappings for each runtime the repo uses. Ask before enabling `deep`; for now leave it disabled unless explicitly requested during setup. The ship skill chooses a level on every run from reviewer responsibility, intent, and code-only diff size; do not assign per-role base levels.
+- **Reviewer levels and runtimes.** Configure `.agents/ship.md` with `light` and `standard` model/effort mappings for each runtime the repo uses. Ask before enabling `deep`; for now leave it disabled unless explicitly requested during setup. The `repo-setup-ship` skill chooses a level on every run from reviewer responsibility, intent, and code-only diff size; do not assign per-role base levels.
 - **For each role:** record its responsibility/scope in the manifest, including bundled general, standards, spec, tests (if used), verifier, docs engineer, and specialists. The single role manifest is the source of truth; do not duplicate model choices in agent frontmatter.
 - **Areas to leave alone?** Generated code, vendored files, legacy under rewrite.
 - **Tie each run to an issue?** Only worth asking when step 1 found a tracker.
-  Some teams want every `/ship` to belong to a ticket — find it or create it before
+  Some teams want every `/repo-setup-ship` to belong to a ticket — find it or create it before
   branching, so the branch can carry its key — others find that pure friction on a
   solo repo. Ask, and if yes, also ask **what status a run should set** on start
   and on PR (commonly in-progress, then in-review), and **what happens to the issue
-  when the PR merges**: nothing (it stays where `/ship` left it), in-review, or
+  when the PR merges**: nothing (it stays where `/repo-setup-ship` left it), in-review, or
   done (via the tracker's closing keyword in the PR, or a manual step). Don't pick
   for them — it differs per team.
   **If they want PRs linked to issues, do not guess how that tracker links them.**
@@ -82,7 +82,7 @@ a few at a time, not a wall — and let the user redirect:
   key, some trackers ignore commit messages entirely. Read that tracker's own
   documentation and confirm: what establishes the link (branch, PR title, PR body),
   what closes the issue on merge, and which status transitions happen by themselves
-  versus which `/ship` must perform. Record the answer, and where you verified it.
+  versus which `/repo-setup-ship` must perform. Record the answer, and where you verified it.
 - **Delivery:** which base branch, and **what happens when something is still
   blocking** — a `[BLOCKED]` draft PR anyway, or hold the push and ask first?
   The PR body is always the `pr` skill; the full report is terminal only.
@@ -115,11 +115,11 @@ only covers what they cannot know.
 
 ### ship.md
 
-Run every command once and prove each can fail (a broken test, a planted finding), then restore: a tool that exits 0 on problems hides them from `/ship`.
+Run every command once and prove each can fail (a broken test, a planted finding), then restore: a tool that exits 0 on problems hides them from `/repo-setup-ship`.
 Mark `serial` the ones that share a DB or a fixed port.
 Every test layer the user chose as a gate gets its own `Test:` line, with what it needs and its `only if the diff touches <paths>` condition when it has one (e.g. e2e only for UI code plus the API contracts it consumes). Layers needing a stack run only on a local one with its own DB.
 Take most care over **Commands** (suites that must never run automatically) and **Delivery** (what happens when something is blocking).
-If the repo already documents its tracker, `ship.md` links that doc and states only the `/ship` policy.
+If the repo already documents its tracker, `ship.md` links that doc and states only the `/repo-setup-ship` policy.
 
 ### verify.md
 

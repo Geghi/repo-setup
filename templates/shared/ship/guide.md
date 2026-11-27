@@ -29,7 +29,7 @@ Ask one question only if you genuinely can't tell.
 
 ## 2 — Branch and commit
 
-`/ship` is the consent: no confirmations.
+`/repo-setup-ship` is the consent: no confirmations.
 
 1. On the base branch → create `feature/<kebab-slug>` (or the repo's convention). On any other branch → stay.
 2. `git add -A` and commit per the repo's convention. Untracked files that clearly don't belong → note them in the report so the user fixes `.gitignore`.

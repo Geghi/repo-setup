@@ -1,6 +1,6 @@
 # Coding standards
 
-How code in this repo must be written. Enforced at review: `/ship`'s standards
+How code in this repo must be written. Enforced at review: `/repo-setup-ship`'s standards
 reviewer checks every diff against it. A fixed pattern (banned API, import shape)
 is better as a lint rule or hook; keep here what needs judgement. Workflow rules (TDD, commands,
 git, docs) live in `CLAUDE.md`, not here.

@@ -1,6 +1,6 @@
 <!--
 TEMPLATE — the repo-local config. Copy to `.agents/ship.md`, fill every {{PLACEHOLDER}}, delete the sections that don't apply, delete this comment.
-Config only: how the pipeline behaves lives in the ship skill, an agent's behaviour lives in its own file.
+Config only: how the pipeline behaves lives in the `repo-setup-ship` skill, an agent's behaviour lives in its own file.
 -->
 
 # ship config — {{repo-name}}
@@ -23,7 +23,7 @@ Every run belongs to a {{tracker}} issue; commands and linking rules: `{{docs/ag
 
 ## Reviewers
 
-Runtime model map — list supported runtimes and their model/effort for each level. The ship skill selects the active runtime; this file stays the source of truth.
+Runtime model map — list supported runtimes and their model/effort for each level. The `repo-setup-ship` skill selects the active runtime; this file stays the source of truth.
 
 | Level | {{Runtime 1}} | {{Runtime 2}} |
 | ----- | ------------- | ------------- |
@@ -31,7 +31,7 @@ Runtime model map — list supported runtimes and their model/effort for each le
 | standard | {{model, effort}} | {{model, effort}} |
 | deep (optional; enable only if explicitly chosen at setup) | {{model, effort or disabled}} | {{model, effort or disabled}} |
 
-For each role, define its responsibility/scope, category (bundled, specialist, verifier or docs), and, for repo-specific roles, the repo-root path to its prompt under `.agents/ship/agents/`. `/ship` chooses its level on every run from that scope, the intent, and the code diff size; there is no per-role base level.
+For each role, define its responsibility/scope, category (bundled, specialist, verifier or docs), and, for repo-specific roles, the repo-root path to its prompt under `.agents/ship/agents/`. `/repo-setup-ship` chooses its level on every run from that scope, the intent, and the code diff size; there is no per-role base level.
 
 | Role | Category | Responsibility / scope | Prompt |
 | ---- | -------- | ---------------------- | ------ |
@@ -70,7 +70,7 @@ One line per tool; each must exit non-zero on failure. Mark `serial` what can't 
 
 ## Delivery
 
-- {{If tied to a tracker: the status `/ship` sets when the PR exists, what happens to the issue on merge as chosen at setup (nothing / in-review / done), what the PR must carry for that (e.g. a closing keyword + key in the body), and which status the tracker sets itself.}}
+- {{If tied to a tracker: the status `/repo-setup-ship` sets when the PR exists, what happens to the issue on merge as chosen at setup (nothing / in-review / done), what the PR must carry for that (e.g. a closing keyword + key in the body), and which status the tracker sets itself.}}
 - **Gate:** anything still blocking, or checks failing → {{open a `[BLOCKED]` draft PR anyway / hold the push and ask first}}.
 
 ## Never flag

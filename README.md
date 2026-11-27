@@ -22,7 +22,7 @@ Everything repo-specific is asked interactively or inferred by scanning the code
 
 | Phase | What lands in your repo |
 | --- | --- |
-| 🚀 **ship** | A `/ship` command: branch, commit, parallel multi-agent code review, fixes, lint/typecheck, docs update, push and PR. Configured per repo in `.agents/ship.md`. |
+| 🚀 **repo-setup-ship** | Branch, commit, parallel multi-agent code review, fixes, lint/typecheck, docs update, push and PR via `/repo-setup-ship`. Configured per repo in `.agents/ship.md`. |
 | 🎫 **tracker** | Issue tracking through the [Multica](https://github.com/multica-ai/multica) CLI, plus `to-tickets` and `triage` skills and a shared label vocabulary. |
 | 🧪 **testing / TDD** | A testing skill with the red → green → refactor loop, test layers, and non-negotiable rules (no weakened tests, positive + negative twins). |
 | 🗺️ **docs + code map** | A short `CLAUDE.md`, `AGENTS.md`, `CODING_STANDARDS.md`, ADR and glossary formats, and a code map (one card per noun, process and effect) so agents stop grepping blindly. |
@@ -30,7 +30,7 @@ Everything repo-specific is asked interactively or inferred by scanning the code
 On top of the phases:
 
 - 📏 **Automated rules catalogue**: checks (tests, lint rules) for bug classes that review keeps missing, such as raw error messages reaching users or tests touching a hosted database. The agent proposes only the ones that fit your repo. See [`references/rules/`](references/rules/).
-- 🔄 **Self-updating**: every set-up repo records the version it was set up with. `/ship` compares it with this repo and offers to apply what changed.
+- 🔄 **Self-updating**: every set-up repo records the version it was set up with. `/repo-setup-ship` compares it with this repo and offers to apply what changed.
 
 ## ⚙️ How it works
 
@@ -62,7 +62,7 @@ git clone https://github.com/Geghi/repo-setup <REPO_SETUP_DIR>
 > [!IMPORTANT]
 > Replace the default path with your `<REPO_SETUP_DIR>` in
 > [`templates/shared/ship/guide.md`](templates/shared/ship/guide.md) (step 0, "Version check").
-> The generated `/ship` reads this repo from there to check for updates;
+> The generated `/repo-setup-ship` reads this repo from there to check for updates;
 > with the wrong path, setup still works but the update check skips silently.
 
 Then, from the root of the repo you want to set up, tell your agent:
@@ -89,4 +89,13 @@ changelog/vN.md   what changed in vN and how a set-up repo catches up
 ## 🏷️ Versioning
 
 Every change here is a new version: a line in [`CHANGELOG.md`](CHANGELOG.md) and a `changelog/vN.md` file.
-A set-up repo stores its version in `.agents/repo-setup-version`, and `/ship` offers the missing upgrades oldest first.
+A set-up repo stores its version in `.agents/repo-setup-version`, and `/repo-setup-ship` offers the missing upgrades oldest first.
+
+To migrate an existing install without invoking a slash command, start in the target repo and tell your agent:
+
+```text
+Read <REPO_SETUP_DIR>/changelog/v20.md and apply the repo-setup-ship migration to this repository. Stop after the update.
+```
+
+Use a repo-setup source checkout at v20 or later.
+This also works when Claude resolves `/ship` to its built-in command.

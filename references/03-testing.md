@@ -86,7 +86,7 @@ Two rules apply to every repo set up here:
 
 ## 7. CI triggers
 
-`/ship` already runs every gate locally, so a PR CI run on every open repeats it and costs paid Actions minutes.
+`/repo-setup-ship` already runs every gate locally, so a PR CI run on every open repeats it and costs paid Actions minutes.
 Ask the user: "CI on PRs only when the `run-ci` label is added (default), or on every PR open?"
 
 - **Label only (default).** PR workflow triggers `pull_request: types: [labeled]`, every job gated on `github.event.label.name == 'run-ci'` (plus `workflow_dispatch`).
