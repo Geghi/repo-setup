@@ -11,7 +11,7 @@ can say "run only the docs phase".
 1. **Locate the target repo.** You must be in (or be told) the root of a git
    repository. If not in one, ask for the path. Never set up this skill's own repo.
 2. **Detect new vs existing.** Existing = has source code beyond scaffolding.
-   Also note per-phase state: ship is complete only when `.agents/ship.md`, `.agents/verify.md`, `.agents/ship/guide.md`, its references and configured agents, `.agents/pr/guide.md`, and both runtimes’ ordinary `skills/{repo-setup-ship,pr}/SKILL.md` entrypoints exist and point to their canonical guides.
+   Also note per-phase state: ship is complete only when `.agents/ship.md`, `.agents/verify.md`, the runtime script `.agents/ship.md` names, `.agents/ship/guide.md`, its references and configured agents, `.agents/pr/guide.md`, and both runtimes’ ordinary `skills/{repo-setup-ship,pr}/SKILL.md` entrypoints exist and point to their canonical guides.
    Inspect both legacy `skills/ship/` directories and `.claude/agents/ship/` for unresolved repo-owned files.
    Treat legacy or partial installations as incomplete and follow `references/01-ship.md` when the ship phase is selected. Tracker: `docs/agents/issue-tracker.md` + `.claude/skills/triage/`
    present? `CLAUDE.md` present? tests configured? `docs/agents/evidence.md` present? A complete phase is skipped

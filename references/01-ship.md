@@ -20,6 +20,9 @@ My defaults (still confirm): always push and open a PR; blocking findings → `[
   raw material for checklists and never-fix rules
 - `package.json` scripts (or Makefile, `pyproject.toml`, `go.mod`) → lint,
   typecheck, test, and the install command
+- The pre-commit hook: which of those commands it runs, on the same scope or only staged files
+- How the app builds, starts a test server (its env, port, seed), runs e2e
+  (the e2e config's own server block) and runtime scans: this fills the runtime script
 - Where docs live: `docs/`, `CONTEXT.md`, `docs/adr/`, a `changelog/` convention
 - What the codebase *is*: multi-tenant? auth model? DB access pattern? external
   contracts? public-facing? That shapes the reviewer set.
@@ -65,6 +68,7 @@ a few at a time, not a wall — and let the user redirect:
   dependency isn't up (blocking, or "not run" in the report — never "passed").
   A layer left out is written under "Never run automatically" with why.
 - **Extra gates?** Read `references/gate-tools.md`, match it against what step 1 found, and propose the 2–4 that fit best, one line each on what they'd catch here. The user picks; add nothing they didn't.
+- **Runtime script?** Only for a repo with a runnable app. Show what step 1 found (build, test env, server start, e2e, scans) and ask what is unclear: which env the test server uses, how readiness is checked, which build or runtime gates run and in what order.
 - **Reviewer levels and runtimes.** Configure `.agents/ship.md` with `light` and `standard` model/effort mappings for each runtime the repo uses. Ask before enabling `deep`; for now leave it disabled unless explicitly requested during setup. The `repo-setup-ship` skill chooses a level on every run from reviewer responsibility, intent, and code-only diff size; do not assign per-role base levels.
 - **For each role:** record its responsibility/scope in the manifest, including bundled general, standards, spec, tests (if used), verifier, docs engineer, and specialists. The single role manifest is the source of truth; do not duplicate model choices in agent frontmatter.
 - **Areas to leave alone?** Generated code, vendored files, legacy under rewrite.
@@ -107,6 +111,7 @@ pipeline reads these files as fact.
 | `templates/ship/ship.md` | `.agents/ship.md` | repo; includes reviewer runtime/model policy and role manifest |
 | `templates/ship/docs-engineer.md` | `.agents/ship/agents/docs-engineer/docs-engineer.md` | repo |
 | `templates/ship/verify.md` | `.agents/verify.md` | repo |
+| `templates/scripts/ship-runtime.sh` | `scripts/ship-runtime.sh` (executable) | repo with a runnable app |
 | `templates/ship/review-tests.md` | `.agents/ship/agents/review-tests/review-tests.md` | repo (recommended) |
 | `templates/ship/review-agent.md` | `.agents/ship/agents/review-<name>/review-<name>.md` | recurring risk |
 
@@ -117,15 +122,26 @@ only covers what they cannot know.
 
 Run every command once and prove each can fail (a broken test, a planted finding), then restore: a tool that exits 0 on problems hides them from `/repo-setup-ship`.
 Mark `serial` the ones that share a DB or a fixed port.
+Mark `covered by pre-commit hook` only the commands the hook runs with the same command and scope; a hook on staged files only covers nothing.
 Every test layer the user chose as a gate gets its own `Test:` line, with what it needs and its `only if the diff touches <paths>` condition when it has one (e.g. e2e only for UI code plus the API contracts it consumes). Layers needing a stack run only on a local one with its own DB.
 Take most care over **Commands** (suites that must never run automatically) and **Delivery** (what happens when something is blocking).
 If the repo already documents its tracker, `ship.md` links that doc and states only the `/repo-setup-ship` policy.
 
+### ship-runtime.sh
+
+Skip for a repo with no runnable app.
+Fill it from step 1: one build with the test env, one server from that build, one function per build or runtime gate.
+The test server's env has one source, read by both the script and the e2e config.
+Make e2e reuse the script's server when given its URL (e.g. skip the e2e config's own server block), so e2e never builds a second time.
+Name it in `.agents/ship.md` Commands as `Runtime script:` with its gates in order.
+Prove it: `start` passes and leaves a server up; a planted failure exits non-zero; `start <gate> <filter>` runs only that; `stop` leaves no process.
+
 ### verify.md
 
 Fill the placeholders from how the repo already runs: package scripts, `Makefile`, `.env.example`, `docker-compose.yml`, README.
-Ask only what you can't find: test credentials, what verifiers must never hit.
-Prove it by starting and stopping the app once. Nothing runnable → the one-line form from the template.
+Run points at the runtime script's server; Evidence holds the capture recipe the verifier follows for the PR's visual evidence.
+Ask only what you can't find: test credentials, how to capture what a person sees, what verifiers must never hit.
+Prove it by driving the script's server once. Nothing runnable → the one-line form from the template.
 
 ### docs-engineer
 

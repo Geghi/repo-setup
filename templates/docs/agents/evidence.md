@@ -37,3 +37,4 @@ allegato alla PR con `gh pr edit <numero> --attach <file>` (png/jpg/gif/webp/mp4
 Il formato e la lunghezza della sezione `## Evidence` li decide la skill `pr`.
 Per produrre l'evidenza lancia solo i test che servono a produrla, non
 l'intera suite.
+Con `/repo-setup-ship` le catture le fa il verifier, secondo `.agents/verify.md`: non farle prima.

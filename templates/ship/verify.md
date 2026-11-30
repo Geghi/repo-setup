@@ -7,10 +7,9 @@ Nothing runnable here (a library, pure config)? Replace the whole file with: "No
 
 ## Run
 
-- Start: `{{pnpm dev}}` — port `{{3000}}`, override with `{{PORT=<n>}}`
-- Env and seed data: {{.env.example → .env.local, `pnpm db:seed`}}
+- Server: `{{scripts/ship-runtime.sh}} start` builds it with the test env and leaves it up on the port it prints; ship passes that port. Stop: `{{scripts/ship-runtime.sh}} stop`.
+- Seed data: {{`pnpm db:seed`, or what the runtime script already seeds}}
 - Test credentials: {{where they are — never real accounts}}
-- Stop: {{Ctrl-C / `docker compose down`}}
 
 ## Drive
 
@@ -25,13 +24,12 @@ One per verifier, in this order:
 3. Adjacent flows that share the changed code.
 4. {{Repo-specific: phone width and slow network for a UI, concurrent calls for an API, …}}
 
-## Gates
-
-{{Extra gates picked at setup that need the app running, run once per ship by the first verifier, each with its pass threshold, e.g. "`npx lhci autorun` — performance ≥ 0.9", "ZAP baseline on http://localhost:<port> — no High alerts". Delete if none.}}
-
 ## Evidence
 
 {{What proves a check: a screenshot or short recording for a UI; the request and response, or the command output, for a backend or CLI.}}
+
+Capture recipe — the verifier's captures are the PR's visual evidence:
+{{tool and command, sizes or viewports, file naming, e.g. "`chrome-devtools-axi screenshot` at 390 and 1280 px wide, `<flow>-<state>-<width>.png`", "the generated PDF itself", "the command and its output as text". Delete if nothing a person sees.}}
 
 ## Never
 

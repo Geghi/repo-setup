@@ -56,6 +56,7 @@ Reviewers are read-only.
 ## 4 — Fix
 
 Only you edit, one fix at a time, after every reviewer has returned: parallel edits corrupt each other.
+First merge findings from different reviewers that point at the same `file:line` into one.
 Fix every finding of any severity, without asking, except those in `.agents/ship/references/fix-rules.md` and `ship.md`'s Never fix; those stay open.
 Commit the round (`fix: address review findings`).
 
@@ -65,12 +66,14 @@ Max 2 rounds; whatever is still unresolved stays open.
 
 ## 5 — Lint, typecheck, test
 
-`ship.md`'s commands, after the fixes.
+`ship.md`'s Commands, after the fixes; then the runtime script it names (`<script>` below), if any.
+The full suite runs once, here. After any failure, a rerun runs only what failed: that command, test file and test name; for e2e, only the failing project or browser.
 
 - Each command on its own, never chained with `&&` or `;`: one exit code per tool.
 - All at once, as parallel Bash calls in one message; those marked `serial` run afterwards, one at a time.
 - Full output to `$(git rev-parse --git-dir)/ship-check/<name>.log`; never filter it (`| tail`, `| grep`, `> /dev/null`). Long or truncated → read the log file in full.
 - Exit code ≠ 0 means failed, whatever the output says.
+- A command marked `covered by pre-commit hook` is skipped, and reported as such, when HEAD is a commit this run made through the hook (step 2 or 4), the step-2 rebase didn't rewrite it, and the tree is clean. Otherwise it runs.
 - A command marked `only if the diff touches <paths>` runs only when a changed file matches; otherwise skip it and say so in the report.
 - Toolchain missing (`node_modules`, `.venv`) → run the install once. "Module not found" is setup, never a finding.
 - Lint/typecheck and extra gate failures: fix and re-run, max 3 rounds, then blocking. A gate fix that falls under `.agents/ship/references/fix-rules.md` stays open instead.
@@ -78,20 +81,29 @@ Max 2 rounds; whatever is still unresolved stays open.
 - A fix here changed behaviour, not just formatting or types (typically a gate fix) → one `review-general` pass on those changes only, its findings handled as in step 4, no further round.
 - Stash only by name: `git stash push -u -m "<name>"` … `git stash pop "stash^{/<name>}"`.
 
+**Runtime script.** After the Commands pass, run `<script> start` once, on its own.
+It builds once with the test environment, starts one server on a free port, runs the build-dependent gates in sequence against it, logs each to `ship-check/<gate>.log`, prints `port=<n>` and leaves the server up.
+Exit ≠ 0 → read the failing gate's log; gate failures follow the rules above.
+Rerun only what failed: `<script> start <gate> [<filter>]` (filter: test file, test name, e2e project or browser).
+Never run gates concurrently against the server: they share its state.
+Keep the server up for step 6 and pass its port; step 6 skipped → `<script> stop` now.
+
 ## 6 — Verify
 
 Diff with a runtime effect → follow `.agents/ship/references/verify.md`. Otherwise skip, one line in the report.
+Afterwards `<script> stop`, if step 5 started one.
 
 ## 7 — Docs
 
-Launch the `docs-engineer` agent at `light`, resolved through the active runtime mapping, with the same review inputs: the only agent with write access, run now so it documents the final code.
+Launch the `docs-engineer` agent at `light`, resolved through the active runtime mapping, with the same review inputs.
+It is the only agent with write access, and runs after step 6's fixes so it documents the final code.
 
 ## 8 — Deliver
 
 Push (`git push -u origin HEAD`) and open the PR, with the tracker steps and blocking gate from `ship.md`'s Delivery; a gate that says "ask first" is honoured exactly.
 The PR body uses `.agents/pr/guide.md`, also discoverable as the `pr` skill in both runtimes, never the ship report:
 
-- **Body**: the `pr` skill owns format and length. Proof per `docs/agents/evidence.md` (missing → each test file + one line on what it covers), preferring the verifiers' captures in `$(git rev-parse --git-dir)/ship-evidence/`. The diff changes anything a person sees (UI, or generated images, diagrams, PDFs, emails) → visual evidence is mandatory, attached with `gh pr edit <n> --attach <file>`; can't produce it → blocking, ask. Every open finding goes in Merge Danger.
+- **Body**: the `pr` skill owns format and length. Proof per `docs/agents/evidence.md` (missing → each test file + one line on what it covers), using the verifiers' captures in `$(git rev-parse --git-dir)/ship-evidence/`: the verifier owns visual evidence, never take a second set. The diff changes anything a person sees (UI, or generated images, diagrams, PDFs, emails) → visual evidence is mandatory, attached with `gh pr edit <n> --attach <file>`; can't produce it → blocking, ask. Every open finding goes in Merge Danger.
 - **Title**: the intent, in the commit convention.
 
 An open PR for this branch → update it, never open a second.

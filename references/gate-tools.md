@@ -8,14 +8,14 @@ Configure each to exit non-zero on findings (e.g. `semgrep --error`, `pip-audit 
 Where a picked tool goes:
 
 - **static** (no running app) → a line under `.agents/ship.md` Commands; fast ones also in pre-commit.
-- **runtime** (needs the app up) → `.agents/verify.md` Gates, with a pass threshold.
+- **build** or **runtime** (needs a build or the app up) → a gate in the repo's runtime script (`templates/scripts/ship-runtime.sh`), with a pass threshold.
 - **slow** (minutes, flaky, or costly) → a scheduled CI job, never `/repo-setup-ship`.
 
 | Signal in the repo | Tool | Kind | Catches |
 |---|---|---|---|
 | Public website, landing pages | Lighthouse CI (`lhci autorun`) | runtime | performance, SEO, accessibility regressions against a budget |
 | Any UI | axe-core / pa11y | runtime | accessibility violations |
-| Frontend bundle | size-limit | static | bundle size creeping past a budget |
+| Frontend bundle | size-limit | build | bundle size creeping past a budget |
 | Postgres functions, RLS, triggers | pgTAP | static | broken SQL logic and row-level security, tested in the DB |
 | SQL migrations | squawk | static | migrations that lock tables or break running code |
 | Web app or API exposed to users | OWASP ZAP baseline | runtime | missing security headers, cookie flags, common web vulns |

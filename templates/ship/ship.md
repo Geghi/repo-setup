@@ -47,14 +47,17 @@ For each role, define its responsibility/scope, category (bundled, specialist, v
 ## Commands
 
 One line per tool; each must exit non-zero on failure. Mark `serial` what can't run alongside the others (shared DB, fixed port).
+Mark `covered by pre-commit hook` what the hook runs with the same command and scope (not only staged files).
+Anything that needs a build or a running server goes in the runtime script, not here.
 
 - Install: `{{pnpm install}}`
-- Lint: `{{pnpm lint}}` (fix: `{{pnpm lint:fix}}`)
-- Typecheck: `{{pnpm typecheck}}`
+- Lint: `{{pnpm lint}}` (fix: `{{pnpm lint:fix}}`){{ — covered by pre-commit hook}}
+- Typecheck: `{{pnpm typecheck}}`{{ — covered by pre-commit hook}}
 - Test: `{{pnpm test:unit}}`
-- {{One `Test:` line per other layer chosen as a gate at setup (integration, e2e, contract, DB, …): command, `serial` if it shares a DB or port, what it needs, `only if the diff touches <paths>` when it applies, and what to report when its stack is down ("not run", never "passed"). E.g. `Test: pnpm test:integration — serial, needs the local Supabase stack; down → report "not run"`. Delete if unit is the only gating layer.}}
+- {{One `Test:` line per other layer chosen as a gate at setup that needs no build (integration, contract, DB, …): command, `serial` if it shares a DB or port, what it needs, `only if the diff touches <paths>` when it applies, and what to report when its stack is down ("not run", never "passed"). E.g. `Test: pnpm test:integration — serial, needs the local Supabase stack; down → report "not run"`. Delete if unit is the only gating layer.}}
 - {{Extra gates picked at setup that need no running app, e.g. `Gate: semgrep --config auto --error`, `Gate: supabase test db — serial`. Delete if none.}}
-- Never run automatically: {{e2e, golden, live endpoints, paid APIs — and why}}
+- Runtime script: `{{scripts/ship-runtime.sh}}` — gates in order: {{size e2e zap}}. {{Delete if the repo has no runnable app.}}
+- Never run automatically: {{golden, live endpoints, paid APIs — and why}}
 
 ## Verify
 
