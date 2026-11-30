@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build-dependent ship gates, run once against one server. Contract: `.agents/ship/guide.md` step 5.
+# Build-dependent ship gates: one build, one server, gates in sequence (they share its state). Called by `.agents/ship/guide.md` step 5.
 #   start                      build, start the server, run every gate in order
 #   start <gate> [<filter>...] same, running only <gate> (filter: test file, name, project); `none` runs no gate
 #   stop                       stop the server

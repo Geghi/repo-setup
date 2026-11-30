@@ -49,7 +49,7 @@ version: a Python agent repo's `docs/agents/evidence.md`.
 - If a `tests/` folder exists, add a 3-line `tests/AGENTS.md` pointing at the
   `testing` skill and `docs/agents/testing.md` (don't duplicate).
 - Ensure the test commands land in CLAUDE.md's Commands section and, if the
-  ship phase ran, in `.agents/ship.md`'s Commands section.
+  ship phase ran, in `.agents/ship.md`'s Commands section (build- or server-dependent ones in its runtime script).
 
 ## 6. Guardrail hooks (pre-commit)
 

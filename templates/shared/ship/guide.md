@@ -82,10 +82,9 @@ The full suite runs once, here. After any failure, a rerun runs only what failed
 - Stash only by name: `git stash push -u -m "<name>"` … `git stash pop "stash^{/<name>}"`.
 
 **Runtime script.** After the Commands pass, run `<script> start` once, on its own.
-It builds once with the test environment, starts one server on a free port, runs the build-dependent gates in sequence against it, logs each to `ship-check/<gate>.log`, prints `port=<n>` and leaves the server up.
+It logs each gate to `ship-check/<gate>.log`, prints `port=<n>` and leaves the server up.
 Exit ≠ 0 → read the failing gate's log; gate failures follow the rules above.
 Rerun only what failed: `<script> start <gate> [<filter>]` (filter: test file, test name, e2e project or browser).
-Never run gates concurrently against the server: they share its state.
 Keep the server up for step 6 and pass its port; step 6 skipped → `<script> stop` now.
 
 ## 6 — Verify

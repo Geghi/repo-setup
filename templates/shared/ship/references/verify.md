@@ -14,11 +14,11 @@ The diff changed how the code starts or is reached (scripts, env vars, ports, ro
 
 `verifiers` from `.agents/ship.md` (default 1); the user can override per run. Choose `light` or `standard` for the verifier from its scope, intent, and code-only diff size. Use `deep` only if the repo explicitly enabled it; resolve the level through the active runtime mapping.
 Launch them in a single message as `general-purpose` subagents, prompt = the whole of `.agents/ship/references/verifier.md`, plus: the intent, the base branch, the changed-file list, its angle (the recipe's list, in order; with one verifier, the first two) and the port.
-The port is the runtime script's server from step 5, shared by every verifier; no runtime script → recipe's port + the verifier's index.
+The port is the runtime script's server from step 5, shared by every verifier.
 
 ## Fix
 
 As in step 4: commit (`fix: address verify findings`).
-Re-run only the tests covering the fixed code, never the full suite; with a runtime script, its `start none` rebuilds the server on the fix.
+Reruns follow step 5; the runtime script's `start none` rebuilds the server on the fix.
 Then re-run only the verifiers whose angle found something.
 Max 2 rounds; anything unresolved stays open, with its reproduce steps.
