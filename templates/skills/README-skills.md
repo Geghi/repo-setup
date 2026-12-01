@@ -21,4 +21,4 @@ The remaining skills are copied as-is (no placeholders), into `.claude/skills/<n
 | `retro/` | any | mattpocock/skills — `/retro`: session → environment improvements |
 | `writing-for-agents/` | any | mattpocock/skills, needed by `retro` |
 | `query-flow-review/` | any | ours — works both standalone and as ship specialist reviewer |
-| `implement-feature/` | 01-ship | ours — `/implement-feature`: worktree, implement, `/repo-setup-ship`; also into `.agents/skills/` |
+| `let-it-cook/` | 01-ship | ours — `/let-it-cook`: worktree, implement, `/repo-setup-ship`; also into `.agents/skills/` |

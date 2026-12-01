@@ -1,0 +1,5 @@
+interface:
+  display_name: "Let it cook"
+  short_description: "Implement a code change in an isolated worktree, then ship it."
+policy:
+  allow_implicit_invocation: false

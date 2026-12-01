@@ -1,6 +1,6 @@
 ---
-name: implement-feature
-description: Implement a feature in an isolated worktree, then ship it with /repo-setup-ship.
+name: let-it-cook
+description: Implement code (a feature, a fix, any change) in an isolated worktree, then ship it with /repo-setup-ship.
 disable-model-invocation: true
 ---
 
