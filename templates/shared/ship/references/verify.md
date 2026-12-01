@@ -19,6 +19,6 @@ The port is the runtime script's server from step 5, shared by every verifier.
 ## Fix
 
 As in step 4: commit (`fix: address verify findings`).
-Reruns follow step 5; the runtime script's `start none` rebuilds the server on the fix.
+Reruns follow step 5; the runtime script's `start none` rebuilds the server on the fix and prints its new port.
 Then re-run only the verifiers whose angle found something.
 Max 2 rounds; anything unresolved stays open, with its reproduce steps.

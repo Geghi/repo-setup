@@ -61,7 +61,7 @@ Anything that needs a build or a running server goes in the runtime script, not 
 
 ## Verify
 
-- `verifiers: {{1}}` {{— raise for risky surfaces, e.g. 3 for checkout/auth}}. How to run and drive the app: `.agents/verify.md`.
+- `verifiers: {{1}}` {{— raise for risky surfaces, e.g. 3 for checkout/auth}}. How to drive the app and capture evidence: `.agents/verify.md`; the server comes from the runtime script.
 
 ## Never fix
 

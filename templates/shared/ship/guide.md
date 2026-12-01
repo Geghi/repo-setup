@@ -81,11 +81,13 @@ The full suite runs once, here. After any failure, a rerun runs only what failed
 - A fix here changed behaviour, not just formatting or types (typically a gate fix) → one `review-general` pass on those changes only, its findings handled as in step 4, no further round.
 - Stash only by name: `git stash push -u -m "<name>"` … `git stash pop "stash^{/<name>}"`.
 
-**Runtime script.** After the Commands pass, run `<script> start` once, on its own.
+**Runtime script.** After the Commands' fix rounds, passed or blocking, run `<script> start` once, on its own.
 It logs each gate to `ship-check/<gate>.log`, prints `port=<n>` and leaves the server up.
 Exit ≠ 0 → read the failing gate's log; gate failures follow the rules above.
 Rerun only what failed: `<script> start <gate> [<filter>]` (filter: test file, test name, e2e project or browser).
-Keep the server up for step 6 and pass its port; step 6 skipped → `<script> stop` now.
+Every `start` picks a new port: step 6 gets the last one printed.
+A commit after the last `start` (e.g. the `review-general` pass) → `<script> start none` before step 6.
+Keep the server up for step 6; step 6 skipped → `<script> stop` now.
 
 ## 6 — Verify
 
