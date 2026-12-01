@@ -6,6 +6,7 @@ Goal: the repo has a working `/repo-setup-ship` pipeline.
 2. Any existing or partial installation → bring it up to date from the repo-setup source checkout: apply `changelog/vK.md` for each version after `.agents/repo-setup-version`, oldest first (no stamp → start from `changelog/v20.md`); preserve all repo choices, stop on unresolved conflicts, and never overwrite existing files. If `.agents/ship.md` exists, preserve its choices, complete or stop the migration, then end this phase without running the new-repo questionnaire. If config is missing, resolve existing files first and fill only missing configuration using the questionnaire below.
 3. For a new installation with no existing or partial files, copy `templates/shared/ship/` to `.agents/ship/` and `templates/shared/pr/` to `.agents/pr/`.
    Copy each `templates/entrypoints/{repo-setup-ship,pr}/SKILL.md` to both `.claude/skills/{repo-setup-ship,pr}/SKILL.md` and `.agents/skills/{repo-setup-ship,pr}/SKILL.md` as ordinary files; never use symlinks.
+   Copy `templates/skills/implement-feature/` to `.claude/skills/implement-feature/` and `.agents/skills/implement-feature/`.
    Confirm every destination is absent before copying; an occupied destination is a conflict, not permission to overwrite.
 4. Run the guided setup below only when `.agents/ship.md` is absent.
 
