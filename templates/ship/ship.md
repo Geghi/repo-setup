@@ -56,12 +56,12 @@ Anything that needs a build or a running server goes in the runtime script, not 
 - Test: `{{pnpm test:unit}}`
 - {{One `Test:` line per other layer chosen as a gate at setup that needs no build (integration, contract, DB, …): command, `serial` if it shares a DB or port, what it needs, `only if the diff touches <paths>` when it applies, and what to report when its stack is down ("not run", never "passed"). E.g. `Test: pnpm test:integration — serial, needs the local Supabase stack; down → report "not run"`. Delete if unit is the only gating layer.}}
 - {{Extra gates picked at setup that need no running app, e.g. `Gate: semgrep --config auto --error`, `Gate: supabase test db — serial`. Delete if none.}}
-- Runtime script: `{{scripts/ship-runtime.sh}}` — gates in order: {{size e2e zap}}{{; `e2e` only if the diff touches <paths>}}. {{Delete if the repo has no runnable app.}}
+- Runtime script: `{{scripts/ship-runtime.sh}}` — gates in order: {{size e2e zap}}{{; `e2e` only if the diff touches <paths>}}. {{Delete if the repo has no build and no server.}}
 - Never run automatically: {{golden, live endpoints, paid APIs — and why}}
 
 ## Verify
 
-- `verifiers: {{1}}` {{— raise for risky surfaces, e.g. 3 for checkout/auth}}. How to drive the app and capture evidence: `.agents/verify.md`; the server comes from the runtime script.
+- `verifiers: {{1}}` {{— raise for risky surfaces, e.g. 3 for checkout/auth}}. How to drive the app and capture evidence: `.agents/verify.md`; the server comes from the runtime script{{, or: each verifier starts the code itself, if there is no runtime script}}.
 
 ## Never fix
 

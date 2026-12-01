@@ -69,7 +69,7 @@ a few at a time, not a wall — and let the user redirect:
   dependency isn't up (blocking, or "not run" in the report — never "passed").
   A layer left out is written under "Never run automatically" with why.
 - **Extra gates?** Read `references/gate-tools.md`, match it against what step 1 found, and propose the 2–4 that fit best, one line each on what they'd catch here. The user picks; add nothing they didn't.
-- **Runtime script?** Only for a repo with a runnable app. Show what step 1 found (build, test env, server start, e2e, scans) and ask what is unclear: which env the test server uses, how readiness is checked, which build or runtime gates run and in what order.
+- **Runtime script?** Only for a repo with a build or a server. Show what step 1 found (build, test env, server start, e2e, scans) and ask what is unclear: which env the test server uses, how readiness is checked, which build or runtime gates run and in what order.
 - **Reviewer levels and runtimes.** Configure `.agents/ship.md` with `light` and `standard` model/effort mappings for each runtime the repo uses. Ask before enabling `deep`; for now leave it disabled unless explicitly requested during setup. The `repo-setup-ship` skill chooses a level on every run from reviewer responsibility, intent, and code-only diff size; do not assign per-role base levels.
 - **For each role:** record its responsibility/scope in the manifest, including bundled general, standards, spec, tests (if used), verifier, docs engineer, and specialists. The single role manifest is the source of truth; do not duplicate model choices in agent frontmatter.
 - **Areas to leave alone?** Generated code, vendored files, legacy under rewrite.
@@ -112,7 +112,7 @@ pipeline reads these files as fact.
 | `templates/ship/ship.md` | `.agents/ship.md` | repo; includes reviewer runtime/model policy and role manifest |
 | `templates/ship/docs-engineer.md` | `.agents/ship/agents/docs-engineer/docs-engineer.md` | repo |
 | `templates/ship/verify.md` | `.agents/verify.md` | repo |
-| `templates/scripts/ship-runtime.sh` | `scripts/ship-runtime.sh` (executable) | repo with a runnable app |
+| `templates/scripts/ship-runtime.sh` | `scripts/ship-runtime.sh` (executable) | repo with a build or a server |
 | `templates/ship/review-tests.md` | `.agents/ship/agents/review-tests/review-tests.md` | repo (recommended) |
 | `templates/ship/review-agent.md` | `.agents/ship/agents/review-<name>/review-<name>.md` | recurring risk |
 
@@ -130,7 +130,7 @@ If the repo already documents its tracker, `ship.md` links that doc and states o
 
 ### ship-runtime.sh
 
-Skip for a repo with no runnable app.
+Skip for a repo with no build and no server (a worker, a CLI): its verifiers start the code themselves.
 Fill it from step 1: one build with the test env, one server from that build, one function per build or runtime gate.
 The test server's env has one source, read by both the script and the e2e config.
 Make e2e reuse the script's server when given its URL (e.g. skip the e2e config's own server block), so e2e never builds a second time.
@@ -140,9 +140,9 @@ Prove it: `start` passes and leaves a server up; a planted failure exits non-zer
 ### verify.md
 
 Fill the placeholders from how the repo already runs: package scripts, `Makefile`, `.env.example`, `docker-compose.yml`, README.
-Run points at the runtime script's server; Evidence holds the capture recipe the verifier follows for the PR's visual evidence.
+Run points at the runtime script's server, or, with no script, says how a verifier starts and stops the code; Evidence holds the capture recipe the verifier follows for the PR's visual evidence.
 Ask only what you can't find: test credentials, per-verifier data when `verifiers` > 1, how to capture what a person sees, what verifiers must never hit.
-Prove it by driving the script's server once. Nothing runnable → the one-line form from the template.
+Prove it by driving it once. Nothing runnable → the one-line form from the template.
 
 ### docs-engineer
 
