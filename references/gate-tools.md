@@ -8,7 +8,7 @@ Configure each to exit non-zero on findings (e.g. `semgrep --error`, `pip-audit 
 Where a picked tool goes:
 
 - **static** (no running app) → a line under `.agents/ship.md` Commands; fast ones also in pre-commit.
-- **build** or **runtime** (needs a build or the app up) → a gate in the repo's runtime script (`templates/scripts/ship-runtime.sh`), with a pass threshold.
+- **build** or **runtime** (needs a build, or the app up without starting it) → a gate in the repo's runtime script (`templates/scripts/ship-runtime.sh`), with a pass threshold.
 - **slow** (minutes, flaky, or costly) → a scheduled CI job, never `/repo-setup-ship`.
 
 | Signal in the repo | Tool | Kind | Catches |
