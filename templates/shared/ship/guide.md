@@ -83,7 +83,7 @@ The full suite runs once, here. After any failure, a rerun runs only what failed
 
 **Runtime script.** After the Commands' fix rounds, passed or blocking, run `<script> start` once, on its own.
 It logs each gate to `ship-check/<gate>.log`, prints `port=<n>` and leaves the server up.
-Exit ≠ 0 → read the failing gate's log; gate failures follow the rules above.
+Exit ≠ 0 → read the failing gate's log; gate failures follow the rules above. Build or server failing to start (`build.log`, `server.log`) is a gate failure too.
 Rerun only what failed: `<script> start <gate> [<filter>]` (filter: test file, test name, e2e project or browser).
 Every `start` picks a new port: step 6 gets the last one printed.
 A commit after the last `start` (e.g. the `review-general` pass) → `<script> start none` before step 6.

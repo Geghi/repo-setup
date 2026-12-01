@@ -140,7 +140,7 @@ Prove it: `start` passes and leaves a server up; a planted failure exits non-zer
 
 Fill the placeholders from how the repo already runs: package scripts, `Makefile`, `.env.example`, `docker-compose.yml`, README.
 Run points at the runtime script's server; Evidence holds the capture recipe the verifier follows for the PR's visual evidence.
-Ask only what you can't find: test credentials, how to capture what a person sees, what verifiers must never hit.
+Ask only what you can't find: test credentials, per-verifier data when `verifiers` > 1, how to capture what a person sees, what verifiers must never hit.
 Prove it by driving the script's server once. Nothing runnable → the one-line form from the template.
 
 ### docs-engineer

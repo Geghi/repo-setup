@@ -10,6 +10,7 @@ Nothing runnable here (a library, pure config)? Replace the whole file with: "No
 - Server: `{{scripts/ship-runtime.sh}} start` builds it with the test env and leaves it up on the port it prints; ship passes that port. Stop: `{{scripts/ship-runtime.sh}} stop`.
 - Seed data: {{`pnpm db:seed`, or what the runtime script already seeds}}
 - Test credentials: {{where they are — never real accounts}}
+- Per-verifier data: {{how verifier N gets its own account, tenant or prefix, e.g. `verifier-<N>@test.local`. Delete if `verifiers` is 1.}}
 
 ## Drive
 
