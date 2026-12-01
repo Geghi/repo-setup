@@ -79,14 +79,16 @@ The full suite runs once, here. After any failure, a rerun runs only what failed
 - Lint/typecheck and extra gate failures: fix and re-run, max 3 rounds, then blocking. A gate fix that falls under `.agents/ship/references/fix-rules.md` stays open instead.
 - Failing tests: never fix on your own. Blocking: the test may be right and the code wrong, and that call is the user's.
 - A fix here changed behaviour, not just formatting or types (typically a gate fix) → one `review-general` pass on those changes only, its findings handled as in step 4, no further round.
+- Commit the fixes made here (`fix: address check findings`): Commands fixes before the runtime script, gate fixes before step 6.
 - Stash only by name: `git stash push -u -m "<name>"` … `git stash pop "stash^{/<name>}"`.
 
-**Runtime script.** After the Commands' fix rounds, passed or blocking, run `<script> start` once, on its own.
+**Runtime script.** After the Commands' fix rounds, passed or blocking, run it once, on its own: `<script> start`.
+A gate marked `only if the diff touches <paths>` in the `Runtime script:` line and no changed file matching → leave it out: `<script> start "<the gates that apply>"` (`none` if none apply), and say so in the report.
 It logs each gate to `ship-check/<gate>.log`, prints `port=<n>` and leaves the server up.
 Exit ≠ 0 → read the failing gate's log; gate failures follow the rules above. Build or server failing to start (`build.log`, `server.log`) is a gate failure too.
 Rerun only what failed: `<script> start <gate> [<filter>]` (filter: test file, test name, e2e project or browser).
 Every `start` picks a new port: step 6 gets the last one printed.
-A commit after the last `start` (e.g. the `review-general` pass) → `<script> start none` before step 6.
+Code changed after the last `start` built it (e.g. the `review-general` pass) → `<script> start none` before step 6.
 Keep the server up for step 6; step 6 skipped → `<script> stop` now.
 
 ## 6 — Verify
@@ -98,6 +100,7 @@ Afterwards `<script> stop`, if step 5 started one.
 
 Launch the `docs-engineer` agent at `light`, resolved through the active runtime mapping, with the same review inputs.
 It is the only agent with write access, and runs after step 6's fixes so it documents the final code.
+Commit its changes per the repo's convention.
 
 ## 8 — Deliver
 
@@ -138,7 +141,7 @@ Terminal only, in plain language. Lead with the PR link and what the user must d
 
 ### 🔧 Checks
 
-lint · typecheck · tests: pass/fail
+<each command and runtime gate>: pass / fail / skipped (why)
 
 PR: <PR link>
 ```

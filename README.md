@@ -94,8 +94,8 @@ A set-up repo stores its version in `.agents/repo-setup-version`, and `/repo-set
 To migrate an existing install without invoking a slash command, start in the target repo and tell your agent:
 
 ```text
-Read <REPO_SETUP_DIR>/changelog/v20.md and apply the repo-setup-ship migration to this repository. Stop after the update.
+Read <REPO_SETUP_DIR>/changelog/vN.md for each version after .agents/repo-setup-version, oldest first, and apply it to this repository. Stop after the update.
 ```
 
-Use a repo-setup source checkout at v20 or later.
+No `.agents/repo-setup-version` → start from `changelog/v20.md`.
 This also works when Claude resolves `/ship` to its built-in command.

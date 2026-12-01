@@ -3,7 +3,7 @@
 Goal: the repo has a working `/repo-setup-ship` pipeline.
 
 1. Inspect `.agents/ship.md`, `.agents/verify.md`, `.agents/ship/`, `.agents/pr/`, both runtimes' `skills/{repo-setup-ship,ship,pr}/`, `.claude/agents/ship/` and `.agents/ship/agents/`, including symlinks and extra files.
-2. Any existing or partial installation → follow the v20 migration in `changelog/v20.md` in the repo-setup source checkout; preserve all repo choices, stop on unresolved conflicts, and never overwrite existing files. If `.agents/ship.md` exists, preserve its choices, complete or stop the migration, then end this phase without running the new-repo questionnaire. If config is missing, resolve existing files first and fill only missing configuration using the questionnaire below.
+2. Any existing or partial installation → bring it up to date from the repo-setup source checkout: apply `changelog/vK.md` for each version after `.agents/repo-setup-version`, oldest first (no stamp → start from `changelog/v20.md`); preserve all repo choices, stop on unresolved conflicts, and never overwrite existing files. If `.agents/ship.md` exists, preserve its choices, complete or stop the migration, then end this phase without running the new-repo questionnaire. If config is missing, resolve existing files first and fill only missing configuration using the questionnaire below.
 3. For a new installation with no existing or partial files, copy `templates/shared/ship/` to `.agents/ship/` and `templates/shared/pr/` to `.agents/pr/`.
    Copy each `templates/entrypoints/{repo-setup-ship,pr}/SKILL.md` to both `.claude/skills/{repo-setup-ship,pr}/SKILL.md` and `.agents/skills/{repo-setup-ship,pr}/SKILL.md` as ordinary files; never use symlinks.
    Confirm every destination is absent before copying; an occupied destination is a conflict, not permission to overwrite.
@@ -123,7 +123,7 @@ only covers what they cannot know.
 Run every command once and prove each can fail (a broken test, a planted finding), then restore: a tool that exits 0 on problems hides them from `/repo-setup-ship`.
 Mark `serial` the ones that share a DB or a fixed port.
 Mark `covered by pre-commit hook` only the commands the hook runs with the same command and scope; a hook on staged files only covers nothing.
-Every test layer the user chose as a gate gets its own `Test:` line, with what it needs and its `only if the diff touches <paths>` condition when it has one (e.g. e2e only for UI code plus the API contracts it consumes). Layers needing a stack run only on a local one with its own DB.
+Every test layer the user chose as a gate gets its own `Test:` line, or a runtime-script gate when it needs a build or a server (e2e), with what it needs and its `only if the diff touches <paths>` condition when it has one (e.g. e2e only for UI code plus the API contracts it consumes). Layers needing a stack run only on a local one with its own DB.
 Take most care over **Commands** (suites that must never run automatically) and **Delivery** (what happens when something is blocking).
 If the repo already documents its tracker, `ship.md` links that doc and states only the `/repo-setup-ship` policy.
 
@@ -133,7 +133,7 @@ Skip for a repo with no runnable app.
 Fill it from step 1: one build with the test env, one server from that build, one function per build or runtime gate.
 The test server's env has one source, read by both the script and the e2e config.
 Make e2e reuse the script's server when given its URL (e.g. skip the e2e config's own server block), so e2e never builds a second time.
-Name it in `.agents/ship.md` Commands as `Runtime script:` with its gates in order.
+Name it in `.agents/ship.md` Commands as `Runtime script:` with its gates in order and their `only if the diff touches <paths>` conditions.
 Prove it: `start` passes and leaves a server up; a planted failure exits non-zero; `start <gate> <filter>` runs only that; `stop` leaves no process.
 
 ### verify.md

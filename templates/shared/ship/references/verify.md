@@ -8,7 +8,8 @@ How to run and drive this repo lives in its recipe, `.agents/verify.md`: this fi
 Written once at setup (repo-setup's ship phase).
 Missing → skip verify and report "no verify recipe: run the ship setup".
 The recipe says there is nothing to run → skip verify.
-The diff changed how the code starts or is reached (scripts, env vars, ports, routes, auth) → open finding: update `.agents/verify.md`.
+`.agents/ship.md` names no runtime script → skip verify and report "no runtime script: run the ship setup".
+The diff changed how the code starts or is reached (scripts, env vars, ports, routes, auth) → open finding: update `.agents/verify.md` or the runtime script.
 
 ## Launch
 

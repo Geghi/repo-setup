@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build-dependent ship gates: one build, one server, gates in sequence (they share its state). Called by `.agents/ship/guide.md` step 5.
 #   start                      build, start the server, run every gate in order
-#   start <gate> [<filter>...] same, running only <gate> (filter: test file, name, project); `none` runs no gate
+#   start "<gate>..." [<filter>...]  same, running only those gates (filter: test file, name, project); `none` runs no gate
 #   stop                       stop the server
 set -u
 logs="$(git rev-parse --git-dir)/ship-check"
@@ -51,5 +51,5 @@ start() {
 case ${1:-} in
   start) shift; start "$@" ;;
   stop) stop ;;
-  *) echo "usage: $0 start [<gate>|none [<filter>...]] | stop" >&2; exit 2 ;;
+  *) echo "usage: $0 start [\"<gate>...\"|none [<filter>...]] | stop" >&2; exit 2 ;;
 esac
