@@ -25,3 +25,8 @@ Rules for repos with a UI. Format and usage: [README.md](README.md).
 - **Problem:** a `<form>` without `method` falls back to GET before hydration and puts field values (passwords) in the URL.
 - **Applies when:** the UI renders HTML forms server-side.
 - **Check:** lint `no-restricted-syntax` on `<form>` without `method`, plus a test that every override block keeps it.
+
+## Tenant-dependent nouns carry their own article
+- **Problem:** UI copy reads its nouns from a per-tenant profile ("la clinica" / "il centro estetico"), but a sentence glues a fixed article or preposition to the variable word: correct for one tenant type, broken for another.
+- **Applies when:** user-facing wording depends on a tenant attribute (organization type, industry) in a language with gendered articles.
+- **Check:** the profile carries pre-composed forms (`thePlace`, `ofPlace`, …); a test scans the source for an article or preposition followed by an interpolated profile noun (`della ${place}`, `la {place}`, also across a JSX `{" "}` line break) and fails on any hit. A sibling test lists the fixed domain nouns that must not appear outside an allowlist, each entry with its reason, and fails on stale entries too.

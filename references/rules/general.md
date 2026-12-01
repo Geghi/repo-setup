@@ -27,3 +27,13 @@ Each entry: problem → check. Re-design the check for each repo.
 - **Problem:** `console.log` debugging ships to production and bypasses the logger.
 - **Applies when:** the repo has a logger.
 - **Check:** lint `no-console: error` in source, off in scripts.
+
+## Code citations in docs resolve
+- **Problem:** a doc or code-map card cites `path:line`; the next diff shifts the line and the citation silently points at other code.
+- **Applies when:** docs, a code map or ADRs cite source locations.
+- **Check:** a script, in pre-commit and ship: every `path::symbol` must resolve (file exists, symbol defined); with a base ref, a `path:line` whose cited line changed against the base fails with "use `path::symbol`". Skip stamp/history lines.
+
+## Checks are quiet when they pass
+- **Problem:** a hook that prints its whole report on success (every known lint warning, every passing test) spends an agent's context on each commit.
+- **Applies when:** the repo has a pre-commit hook or a check script agents run often.
+- **Check:** the hook writes the report to a temp file, prints it only on failure, and on success prints a one-line summary plus the warnings in the staged files (where a new one comes from).
