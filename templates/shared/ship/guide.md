@@ -5,6 +5,16 @@ This file only orchestrates: the reviewers do the reviewing.
 Repo config lives in `.agents/ship.md` and repo-specific agent prompts under `.agents/ship/agents/`.
 Resolve `.agents/` and other project paths from the target repository root. Resolve `changelog/` and setup references from the repo-setup source checkout named below. Read each agent document in full when delegating.
 
+## Where it runs
+
+The main thread runs steps 0 and 1, then launches one `general-purpose` subagent with a fresh context (never a fork) for steps 2–9.
+Its model is the `standard` level of `.agents/ship.md`; `deep`, when enabled, for a risky or broad diff.
+The brief: the repo or worktree path, the intent verbatim, "read `.agents/ship/guide.md` and run steps 2–9", and nothing else about the implementation.
+The subagent cannot ask the user. Where a step says to ask, it returns the question with the report; the main thread asks and resumes the same subagent.
+The main thread shows the report as returned.
+No open question left and the worktree was leased with `treehouse` in this session → `treehouse return <path>`.
+Already a subagent, or subagents cannot launch subagents here → run every step yourself.
+
 ## 0 — Version and config
 
 **Version check, first.** The source is `~/virtual_desktop/projects/shared-agents/repo-setup/`.

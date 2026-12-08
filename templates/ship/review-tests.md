@@ -91,7 +91,8 @@ each one against the intent and the code change:
   fine; say in one line that you checked it;
 - the assertion got looser, a case disappeared, or the expected value follows
   the code's output with no behaviour change asked for → `blocking`;
-- deleted or skipped tests → `blocking` unless the intent removes that behaviour.
+- a move or merge → pair every removed assert `old file:line → new file:line`, under the same setup (role, data, path); all paired → fine, report the pairs in your one line; one unpaired → `blocking`;
+- deleted or skipped tests → `blocking` unless the intent removes that behaviour or every assert is paired as above.
 {{State any repo-specific stricter rule here, or delete this line.}}
 
 **2. Fake or meaningless tests.** New tests that cannot fail or don't test what
@@ -100,15 +101,15 @@ mocking the thing under test, swallowed failures, skipped tests, assertion-free
 bodies, assertions on data the test itself just built with no code under test in
 between. All `blocking` — a green lie is worse than no test.
 
-**3. Missing scenarios — and better tests.** The diff changes behaviour with no
-test at the appropriate layer, or the tests it adds skip what matters.
+**3. Uncovered behaviour.** Behaviour the diff changes that no test would catch,
+as the `testing` skill's "Test behaviour, not edits" rule defines it. Copy,
+style or logic-free config needs no test.
 
-Don't stop at "is there a test". For every behaviour the diff changes, name the
-strongest test that could prove it: layer, file, what it asserts, what would make
-it red. If the diff's tests are weaker than that (a mock pre-answers the question
-under test, a fixture opens the path the bug doesn't take, one season only),
-report the stronger test even when coverage looks complete. Judge the layer
-yourself from the code: an implementer's reason for a layer is not evidence.
+For each gap, propose an assert or case in the closest test that already runs
+that path; a new test only when none does. A test that cannot catch the failure
+(a mock pre-answers the question under test, a fixture opens the path the bug
+doesn't take, one season only) is a gap. Judge the layer yourself from the code:
+an implementer's reason for a layer is not evidence.
 
 Always `blocking`, in every repo: **a bug fix whose only regression proof mocks
 the dependency where the bug lives** (the DB, a repository, an adapter) — the mock
@@ -172,16 +173,14 @@ Follow `.agents/ship/references/output.md`, plus:
 
 - `why` must be the concrete failure: which regression now goes undetected, or what
   change to the production code would NOT make this test red.
-- `fix` for a missing scenario or a better test: target test file + what it asserts.
+- `fix` for a gap: target test file + what it asserts.
 - `blocking` = an existing test was deleted or weakened (see 1), a
   test is faked or cannot fail, or one of the hard coverage rules above is
   violated. `warning` = coverage or layer-choice concerns, and anything you suspect
   but cannot confirm. `nit` = naming and structure.
-- `needs_user: yes` for an existing test you flagged under 1 — restoring or
-  changing it is the user's call. A legitimate update (see 1) is not a finding. Missing scenarios and better
-  tests that are purely additive (a new test file or block) are `needs_user: no`:
-  `ship` writes them. A better test that needs an existing test changed is
-  `needs_user: yes`: report it, never rewrite it.
+- `needs_user: yes` only when coverage is lost, per the `testing` skill's rule 1.
+  Added asserts or cases, and moves with every assert paired, are `needs_user: no`:
+  `ship` writes them.
 
 Before returning an empty table, re-read the section at the top: an empty list is a statement that this diff's tests can be
 trusted to guard production{{ unread}}.

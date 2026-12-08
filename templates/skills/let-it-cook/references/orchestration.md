@@ -19,7 +19,7 @@ Each brief holds, and nothing relies on your context:
 - How to prove it is done: which tests to write and run (only its own, never the full suite).
 - No commits: you commit.
 - The reply, one of these, at most 10 lines:
-  - `done` — what changed (files), tests run and their result, open risks.
+  - `done` — what changed (files), tests run and their result, open risks; for each new test, the command and the red line seen before the code (without it the piece is not done).
   - `blocked` — one question, the options, its pick.
   - `finding` — a problem outside its piece, with `file:line`.
 
@@ -30,7 +30,7 @@ Each brief holds, and nothing relies on your context:
 - Ask the user only for: a product decision neither the request nor the code settles; an action hard to undo (destructive migration, data deletion, public API change); work outside the feature's scope; the same point blocked twice, after a retry at `deep`.
   One question, the options, your pick. Pieces that don't wait on it keep going.
 - Two subagents never run in parallel on the same file.
-- All pieces `done` → run the full test suite, fix or delegate failures, commit.
+- All pieces `done` → run only the new or touched tests, fix or delegate failures, commit. The full suite belongs to `/repo-setup-ship`.
 - Report: what was built, and every decision you took without asking (one line each).
 
 ## Models
