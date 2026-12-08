@@ -4,6 +4,8 @@ The top `## vN` heading is the current repo-setup version.
 One line per version; what changed and how a set-up repo catches up is in `changelog/vN.md`: copy for verbatim files, what changed and why for filled templates (adapted only where it fits the repo), fill for new ones.
 `/repo-setup-ship` reads the files of the versions a repo is missing and applies them on request.
 
+## v28 — 2026-12-03 — Confirm and report the red-to-green test result
+
 ## v27 — 2026-12-01 — subagents report their red test line; rules: doc citations resolve, quiet checks, tenant nouns carry their article
 
 ## v26 — 2026-12-01 — let-it-cook orchestrates subagents in one worktree, models by level

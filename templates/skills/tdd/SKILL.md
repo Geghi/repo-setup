@@ -34,6 +34,8 @@ When the shape of that interface is itself in question (how deep the module is, 
 ## Rules of the loop
 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
+- If the test passes or fails for a reason unrelated to the bug, correct the test or reproduction before changing the implementation.
 - **Red at the right layer.** Pick the layer before the fix, by the `testing` skill's layer rule; a red that only a mock produces proves the mock, not the bug.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
+- In the final report, give the test command, the reason it failed before the fix, and the result after the fix.
