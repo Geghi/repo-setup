@@ -2,7 +2,7 @@
 
 Goal: the repo has a working `/repo-setup-ship` pipeline.
 
-1. Inspect `.agents/ship.md`, `.agents/verify.md`, `.agents/ship/`, `.agents/pr/`, both runtimes' `skills/{repo-setup-ship,ship,pr}/`, `.claude/agents/ship/` and `.agents/ship/agents/`, including symlinks and extra files.
+1. Inspect `.agents/ship.md`, `.agents/ship/`, `.agents/pr/`, both runtimes' `skills/{repo-setup-ship,ship,pr}/`, `.claude/agents/ship/` and `.agents/ship/agents/`, including symlinks and extra files.
 2. Any existing or partial installation → bring it up to date from the repo-setup source checkout: apply `changelog/vK.md` for each version after `.agents/repo-setup-version`, oldest first (no stamp → start from `changelog/v20.md`); preserve all repo choices, stop on unresolved conflicts, and never overwrite existing files. If `.agents/ship.md` exists, preserve its choices, complete or stop the migration, then end this phase without running the new-repo questionnaire. If config is missing, resolve existing files first and fill only missing configuration using the questionnaire below.
 3. For a new installation with no existing or partial files, copy `templates/shared/ship/` to `.agents/ship/` and `templates/shared/pr/` to `.agents/pr/`.
    Copy each `templates/entrypoints/{repo-setup-ship,pr}/SKILL.md` to both `.claude/skills/{repo-setup-ship,pr}/SKILL.md` and `.agents/skills/{repo-setup-ship,pr}/SKILL.md` as ordinary files; never use symlinks.
@@ -10,8 +10,8 @@ Goal: the repo has a working `/repo-setup-ship` pipeline.
    Confirm every destination is absent before copying; an occupied destination is a conflict, not permission to overwrite.
 4. Run the guided setup below only when `.agents/ship.md` is absent.
 
-Produce `.agents/ship.md`, `.agents/verify.md` and the agents this repo needs, **with the user**.
-Work out what you can first, so the conversation is about what you can't infer: which reviewers this repo deserves, and what each should obsess over.
+Produce `.agents/ship.md`, the verify skill and the agents this repo needs, **with the user**.
+Work out what you can first, so the conversation is about what you can't infer: which review rule files this repo deserves, and what each should obsess over.
 My defaults (still confirm): always push and open a PR; blocking findings → `[BLOCKED]` draft PR.
 
 ## 1. Investigate first
@@ -38,25 +38,23 @@ Present findings compactly, propose a reviewer set with a reason each, then ask 
 a few at a time, not a wall — and let the user redirect:
 
 - **Base/working branch?** Always ask: many teams branch off and PR against `test`/`develop`, not the git default.
-- **Which reviewers?** The generalist is already covered — `templates/shared/ship/references/review-general.md`
-  runs on every `/repo-setup-ship` in every repo automatically, no setup, nothing to add to
-  `ship.md` for it.
-  **`review-tests` is the one to propose first**, and in most repos the answer is
+- **Which review rule files?** One reviewer, `templates/shared/ship/references/review-general.md`,
+  runs on every `/repo-setup-ship` in every repo, no setup. It reads bugs, `CODING_STANDARDS.md` and the intent on its own.
+  What the repo adds is rule files in `.agents/ship/review/`, listed in `index.md`, each read only when the diff matches its row.
+  **`tests` is the one to propose first**, and in most repos the answer is
   yes: test truthfulness is not a domain concern, it is what decides whether every
   other check meant anything, and a repo whose code ships without a human reading
-  it has nothing else guarding it. Use `templates/ship/review-tests.md`. Skip it only
+  it has nothing else guarding it. Use `templates/ship/review/tests.md`. Skip it only
   when the repo genuinely has no test suite.
-  The standards reviewer and the Spec reviewer are bundled too. Code-writing
-  rules go in `CODING_STANDARDS.md` — never a reviewer just to enforce them.
-  Beyond that, *specialists*: propose 0–3, and only for a real recurring risk this
-  repo has actually hit
+  Code-writing rules go in `CODING_STANDARDS.md` — never a rule file just to enforce them.
+  Beyond that: propose 0–3, and only for a real recurring risk this repo has actually hit
   (tenancy isolation, data security, query performance, API contract stability,
   accessibility, concurrency, this repo's own written architecture rules).
-  **Don't add one because it sounds thorough** — a reviewer with nothing to find
-  is noise, and it duplicates ground the generalist already covers.
-- **What should each obsess over?** Ask what has actually bitten them here. Worth
-  more than any checklist you can infer, and belongs verbatim in the agent file.
-- **For `review-tests`: which coverage gaps are blocking, not warnings?** The
+  **Don't add one because it sounds thorough** — a rule file with nothing to find
+  is noise, and it duplicates ground `review-general` already covers.
+- **What should each rule file obsess over?** Ask what has actually bitten them here. Worth
+  more than any checklist you can infer, and belongs verbatim in the rule file.
+- **For the tests rule file: which coverage gaps are blocking, not warnings?** The
   template's section 3 is deliberately empty — ask what a missing test has actually
   cost them (a silent isolation leak, a DST bug, an unasserted audit row, a
   rounding error). And ask **who reads the shipped code**: if a human reviews every
@@ -70,8 +68,8 @@ a few at a time, not a wall — and let the user redirect:
   A layer left out is written under "Never run automatically" with why.
 - **Extra gates?** Read `references/gate-tools.md`, match it against what step 1 found, and propose the 2–4 that fit best, one line each on what they'd catch here. The user picks; add nothing they didn't.
 - **Runtime script?** Only when "ship-runtime.sh" below says the repo needs one. Show what step 1 found (build, test env, server start, e2e, scans) and ask what is unclear: which env the test server uses, how readiness is checked, which build or runtime gates run and in what order.
-- **Reviewer levels and runtimes.** Configure `.agents/ship.md` with `light` and `standard` model/effort mappings for each runtime the repo uses. Ask before enabling `deep`; for now leave it disabled unless explicitly requested during setup. The `repo-setup-ship` skill chooses a level on every run from reviewer responsibility, intent, and code-only diff size; do not assign per-role base levels.
-- **For each role:** record its responsibility/scope in the manifest, including bundled general, standards, spec, tests (if used), verifier, docs engineer, and specialists. The single role manifest is the source of truth; do not duplicate model choices in agent frontmatter.
+- **Reviewer levels and runtimes.** Configure `.agents/ship.md` with `light` and `standard` model/effort mappings for each runtime the repo uses. Ask before enabling `deep`: with it enabled, every fix is checked on the other model (`standard` ↔ `deep`); without it, one model checks its own fixes. The `repo-setup-ship` skill chooses a level on every run from reviewer responsibility, intent, and code-only diff size; do not assign per-role base levels.
+- **For each role:** record its responsibility/scope in the manifest, including general, verify and docs engineer. The single role manifest is the source of truth; do not duplicate model choices in agent frontmatter.
 - **Areas to leave alone?** Generated code, vendored files, legacy under rewrite.
 - **Tie each run to an issue?** Only worth asking when step 1 found a tracker.
   Some teams want every `/repo-setup-ship` to belong to a ticket — find it or create it before
@@ -93,7 +91,7 @@ a few at a time, not a wall — and let the user redirect:
   The PR body is always the `pr` skill; the full report is terminal only.
 - **What must ship never fix on its own?** Beyond `templates/shared/ship/references/fix-rules.md`'s
   defaults — areas where only the user decides (auth, migrations, money…).
-- **What must reviewers NOT flag** — deliberate patterns that look wrong. Prevents
+- **What must the reviewer NOT flag** — deliberate patterns that look wrong. Prevents
   the same false positive every single run.
 - **Which doc paths may the docs agent write?** (its own table, not `ship.md`) Confirm what step 1 found: docs
   folder, glossary/context file, changelog convention, a `map/` code map if the
@@ -111,10 +109,12 @@ pipeline reads these files as fact.
 |---|---|---|
 | `templates/ship/ship.md` | `.agents/ship.md` | repo; includes reviewer runtime/model policy and role manifest |
 | `templates/ship/docs-engineer.md` | `.agents/ship/agents/docs-engineer/docs-engineer.md` | repo |
-| `templates/ship/verify.md` | `.agents/verify.md` | repo |
+| `templates/skills/create-verification-skill/`, `maintain-verification-skill/` | `.agents/skills/…` + `.claude/skills/…` symlink | repo |
 | `templates/scripts/ship-runtime.sh` | `scripts/ship-runtime.sh` (executable) | repo with a build step, or a gate that needs the app up and doesn't start it |
-| `templates/ship/review-tests.md` | `.agents/ship/agents/review-tests/review-tests.md` | repo (recommended) |
-| `templates/ship/review-agent.md` | `.agents/ship/agents/review-<name>/review-<name>.md` | recurring risk |
+| `templates/ship/review/index.md` | `.agents/ship/review/index.md` | repo |
+| `templates/ship/review/tests.md` | `.agents/ship/review/tests.md` | repo (recommended) |
+| `templates/ship/review/query-flow.md` | `.agents/ship/review/query-flow.md` | repo with a database |
+| `templates/ship/review/rule.md` | `.agents/ship/review/<name>.md` | recurring risk |
 
 The templates carry the structure and the reasoning behind each section; this file
 only covers what they cannot know.
@@ -131,19 +131,20 @@ If the repo already documents its tracker, `ship.md` links that doc and states o
 ### ship-runtime.sh
 
 Needed for a repo with a build step, or with a gate that needs the app up and doesn't start it (e.g. a ZAP scan).
-Skip it otherwise (a worker under `wrangler dev`, a CLI): an e2e suite that starts its own server is a `Test:` line, and verifiers start the code themselves.
+Skip it otherwise (a worker under `wrangler dev`, a CLI): an e2e suite that starts its own server is a `Test:` line, and the verify skill's Launch starts the code itself.
 Fill it from step 1: one build with the test env, one server from that build, one function per build or runtime gate.
 The test server's env has one source, read by both the script and the e2e config.
 Make e2e reuse the script's server when given its URL (e.g. skip the e2e config's own server block), so e2e never builds a second time.
 Name it in `.agents/ship.md` Commands as `Runtime script:` with its gates in order and their `only if the diff touches <paths>` conditions.
 Prove it: `start` passes and leaves a server up; a planted failure exits non-zero; `start <gate> <filter>` runs only that; `stop` leaves no process.
 
-### verify.md
+### Verify skill
 
-Fill the placeholders from how the repo already runs: package scripts, `Makefile`, `.env.example`, `docker-compose.yml`, README.
-Run points at the runtime script's server, or, with no script, says how a verifier starts and stops the code; Evidence holds the capture recipe the verifier follows for the PR's visual evidence.
-Ask only what you can't find: test credentials, per-verifier data when `verifiers` > 1, how to capture what a person sees, what verifiers must never hit.
-Prove it by driving it once. Nothing runnable → the one-line form from the template.
+Copy `templates/skills/{create-verification-skill,maintain-verification-skill}/` to `.agents/skills/` and link each from `.claude/skills/` (relative symlink).
+Then run `/create-verification-skill`: it reads the repo, asks only what it can't observe (test credentials, what must never be hit), and writes `.agents/skills/verify-<app>/` with Launch, Doctor, Drive, Evidence, Cleanup and a feature map (top 3–5 features). It proves the skill by driving one feature.
+Launch points at the runtime script's server when there is one. Evidence holds the capture recipe the PR's visual evidence follows.
+Name the skill in `.agents/ship.md` Verify. Nothing runnable → write "Nothing to run: verify is skipped." there and skip the skill.
+`/maintain-verification-skill` keeps it honest later.
 
 ### docs-engineer
 
@@ -151,32 +152,29 @@ Fill its writable-paths table from what
 step 1 found about where docs live. The `map/` section is optional: keep it only if
 the repo actually has a `map/` code map, delete the whole block otherwise.
 
-### Reviewers
+### Review rule files
 
-One folder each, under `.agents/ship/agents/` so they stay clear of the repo's
-general-purpose agents. Keep each one **narrow**: the diff, its own history, and
-the specific files its domain concern lives in — not a whole-repo audit.
-`review-general.md` already reads broadly to judge the diff correctly on its own;
-a specialist's value is precision on one recurring risk, not repeating that breadth.
+One file each, under `.agents/ship/review/`, one row each in `index.md`. Keep each one **narrow**: the checks its risk needs and
+the specific files its domain concern lives in — not a whole-repo audit. `review-general` already reads broadly to judge the
+diff on its own; a rule file's value is precision on one recurring risk, not repeating that breadth.
 
 ```
-.agents/ship/agents/review-<name>/
-    review-<name>.md            the agent
-    references/<topic>.md       optional deep detail, loaded on demand
+.agents/ship/review/
+    index.md              the table: which rule file for which kind of change; Never flag
+    <name>.md             one risk
+    <name>/<topic>.md     optional deep detail, loaded on demand
 ```
 
-**When to split into `references/`**: the criterion is **the trigger, not the
-length**. Detail that is long, repo-specific and relevant to only part of a diff
-goes in a reference, and the agent file says *when* to read it ("read this whenever
-the diff touches an API route"). If you cannot name the slice of a diff that
-triggers it, it belongs in the agent file. Two or three per reviewer is plenty.
+**When to split a detail file**: the criterion is **the trigger, not the length**. Detail that is long, repo-specific and
+relevant to only part of a diff goes in a detail file, and the rule file says *when* to read it ("read this whenever
+the diff touches an API route"). If you cannot name the slice of a diff that triggers it, it belongs in the rule file.
 **No frontmatter** — they are documents, not agents.
 
 ## 4. Close
 
 Show the user everything you wrote. Tell them to edit the checklists freely: those
 files are the system, and they're meant to be tuned by hand as the repo teaches them
-what to look for. Reviewer instructions are never changed by a ship run — reviewers
-are read-only and the reviewer instructions are the user's to edit.
+what to look for. Review rules are never changed by a ship run — the reviewer
+is read-only and the rule files are the user's to edit.
 
 Then stop. Don't run the pipeline in the same turn.

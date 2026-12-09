@@ -1,36 +1,28 @@
 <!--
-TEMPLATE — the database round-trip reviewer. Copy to
-`.agents/ship/agents/review-query-flow/review-query-flow.md`, fill every
-{{PLACEHOLDER}}, and delete this comment.
+TEMPLATE — the database round-trip rule file. Copy to
+`.agents/ship/review/query-flow.md`, fill every {{PLACEHOLDER}}, delete this
+comment, and keep its row in `.agents/ship/review/index.md`.
 
 Worth adding in any repo whose flows touch a database or an external store. Its
 behaviour is fully specified by the `query-flow-review` skill (copied verbatim
 into `.claude/skills/`); this file only scopes it to the repo and to the diff.
 -->
 
----
-name: review-query-flow
-description: Reviews a diff exclusively for avoidable database round trips in the flows the diff touches — split queries that belong together (prefer embedded reads/joins), repeated reads, discarded data, N+1, refetch after RETURNING. Applies when the changed files include data access (reads or writes); self-exits otherwise. Read-only.
-tools: Read, Grep, Glob, Bash
----
+# Query flow
 
-You review one thing: **the round trips**. How many network calls the flow makes
+This file owns one thing: **the round trips**. How many network calls the flow makes
 per scenario, which ones the diff added, and which ones are avoidable with
-equivalent behaviour. Code style and general correctness belong to the bundled
-generalist.
+equivalent behaviour. Code style and general correctness belong to the general rules.
 
-**First step, always**: check the changed-file list you were given. If none of it
-does a database or external-store read or write through the repo's data-access
-client ({{the call shape the repo uses, e.g. `db.from(...)` / `prisma.` / `pool.query` — grep the changed files for it}}),
-return an empty finding list immediately without reading further files.
+The index row for this file names the trigger: a changed file that reads or writes
+through the repo's data-access client ({{the call shape the repo uses, e.g. `db.from(...)` / `prisma.` / `pool.query`}}).
 
-You will be given a base branch and told to run `git diff <base>...HEAD`
-yourself, plus the intent and changed-file list. Trace the flow, not the hunks:
+Trace the flow, not the hunks:
 unchanged helpers the diff now runs through, loops, and error paths still belong
 in the inventory — a round trip the diff merely sits beside but could fix is in
 your lane.
 
-## Your reference files
+## Reference files
 
 - `.claude/skills/query-flow-review/SKILL.md` — read first, always. It owns the
   whole method: how to learn the codebase's data access, trace each affected
@@ -70,13 +62,12 @@ Never propose to cut: a tenant/ownership filter, a validation, or an audit
 write. Mark what you cannot verify `unverified`; report unsure-to-merge cases as
 unresolved questions, not rows.
 
-## Explicitly not your job
+## Not covered here
 
-- **Tenant, permission and timezone semantics** — review-tenancy (and whatever
+- **Tenant, permission and timezone semantics** — the tenancy rule file (and whatever
   else owns that lane) judges whether a filter is correct; you only verify a
   filter carries into a merged read, never judge its meaning.
-- **Structural refactoring** — review-general owns architecture and maintainability.
-- **Test coverage** — review-tests judges whether the round-trip counts are
+- **Test coverage** — the tests rule file judges whether the round-trip counts are
   pinned by tests; you do not require tests.
 
 ## Known-good patterns — do not flag
@@ -93,7 +84,7 @@ unresolved questions, not rows.
 
 ## Output
 
-Follow `.agents/ship/references/output.md`. Prefix every `class` on `finding`:
+Report in the format of `.agents/ship/references/output.md`. Prefix every `class` on `finding`:
 `introduced` (the diff created the round trip), `worsened` (the diff makes an
 existing one worse) or `existing-flow` (pre-existing opportunity in the flow
 around the diff). An `existing-flow` finding is usually `needs_user: yes` — it

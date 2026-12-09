@@ -21,7 +21,7 @@ Every run belongs to a {{tracker}} issue; commands and linking rules: `{{docs/ag
 - Before branching: find the issue matching the intent (named in the conversation, carried by the branch, or by searching) and set it `{{in-progress}}`. Already {{in-review/done}} → stop and ask. None → create it `{{in-progress}}`.
 - The key goes in: {{branch name / PR title / PR body — verified against the tracker's docs}}.
 
-## Reviewers
+## Roles
 
 Runtime model map — list supported runtimes and their model/effort for each level. The `repo-setup-ship` skill selects the active runtime; this file stays the source of truth.
 
@@ -31,18 +31,16 @@ Runtime model map — list supported runtimes and their model/effort for each le
 | standard | {{model, effort}} | {{model, effort}} |
 | deep (optional; enable only if explicitly chosen at setup) | {{model, effort or disabled}} | {{model, effort or disabled}} |
 
-For each role, define its responsibility/scope, category (bundled, specialist, verifier or docs), and, for repo-specific roles, the repo-root path to its prompt under `.agents/ship/agents/`. `/repo-setup-ship` chooses its level on every run from that scope, the intent, and the code diff size; there is no per-role base level.
+For each role, define its responsibility/scope, category (bundled, verify or docs) and prompt path. `/repo-setup-ship` chooses its level on every run from that scope, the intent, and the code diff size; there is no per-role base level.
+Repo-specific review rules do not get a role: they are rule files listed in `.agents/ship/review/index.md`, read by `review-general`.
 
 | Role | Category | Responsibility / scope | Prompt |
 | ---- | -------- | ---------------------- | ------ |
-| `review-general` | bundled | General review of the diff | `.agents/ship/references/review-general.md` |
-| `review-standards` | bundled | Repo coding standards | `.agents/ship/references/review-standards.md` |
-| `review-spec` | bundled | Intent/spec compliance | `.agents/ship/references/review-spec.md` |
-| `review-tests` | specialist | Test truthfulness and coverage; delete if absent | `.agents/ship/agents/review-tests/review-tests.md` |
-| `verifier` | verifier | Runtime verification | `.agents/ship/references/verifier.md` |
+| `review-general` | bundled | The one reviewer: bugs, written rules, intent, and the rule files of `.agents/ship/review/index.md` that the diff matches | `.agents/ship/references/review-general.md` |
+| `verify` | verify | Drives the touched features of the repo's verify skill | `.agents/skills/verify-{{app}}/SKILL.md` |
 | `docs-engineer` | docs | Update repo documentation | `.agents/ship/agents/docs-engineer/docs-engineer.md` |
-| `{{review-name}}` | specialist | {{the single recurring risk it owns}} | `.agents/ship/agents/{{review-name}}/{{review-name}}.md` |
-| `review-query-flow` | specialist | Database round trips in the entry points the diff touches (route, cron, queue, worker): unnecessary split queries (prefer embedded reads/joins), repeated reads, discarded data, N+1, refetch-after-RETURNING. Applies when the changed files include data access (reads or writes); self-exits otherwise. | `.agents/ship/agents/review-query-flow/review-query-flow.md` |
+
+Deep, when enabled, is for a diff that touches {{the risky areas, e.g. auth, migrations, tenant isolation}} or is broad.
 
 ## Commands
 
@@ -61,7 +59,7 @@ Anything that needs the build, or a server it does not start itself, goes in the
 
 ## Verify
 
-- `verifiers: {{1}}` {{— raise for risky surfaces, e.g. 3 for checkout/auth}}. How to drive the app and capture evidence: `.agents/verify.md`; the server comes from the runtime script{{, or: each verifier starts the code itself, if there is no runtime script}}.
+- Verify skill: `verify-{{app}}` (`.agents/skills/verify-{{app}}/`): launch, drive, evidence, and the feature map of what to check. The server comes from the runtime script{{, or: the skill's Launch starts the code itself, if there is no runtime script}}.
 
 ## Never fix
 
@@ -69,13 +67,9 @@ Anything that needs the build, or a server it does not start itself, goes in the
 
 ## Ignore patterns
 
-{{Lockfiles, generated code, vendored dirs, snapshots — kept out of every reviewer's diff. Delete if none.}}
+{{Lockfiles, generated code, vendored dirs, snapshots — kept out of the reviewer's diff. Delete if none.}}
 
 ## Delivery
 
 - {{If tied to a tracker: the status `/repo-setup-ship` sets when the PR exists, what happens to the issue on merge as chosen at setup (nothing / in-review / done), what the PR must carry for that (e.g. a closing keyword + key in the body), and which status the tracker sets itself.}}
 - **Gate:** anything still blocking, or checks failing → {{open a `[BLOCKED]` draft PR anyway / hold the push and ask first}}.
-
-## Never flag
-
-{{Deliberate patterns that look wrong, each with WHY it's deliberate — the reason stops the same false positive coming back. Grows by hand.}}

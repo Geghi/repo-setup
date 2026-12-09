@@ -1,9 +1,8 @@
 <!--
-TEMPLATE — the test reviewer. Copy to
-`.agents/ship/agents/review-tests/review-tests.md`, fill every {{PLACEHOLDER}},
-and delete this comment.
+TEMPLATE — the test rule file. Copy to `.agents/ship/review/tests.md`, fill every
+{{PLACEHOLDER}}, delete this comment, and keep its row in `.agents/ship/review/index.md`.
 
-Worth having in almost every repo, and the one specialist to add first: test
+Worth having in almost every repo, and the one rule file to add first: test
 truthfulness is not a domain concern, it is the thing that decides whether every
 other check meant anything. The parts that vary repo to repo — layers, folder
 paths, commands, what counts as mandatory coverage — are the placeholders.
@@ -12,18 +11,15 @@ If nobody reads the shipped code, keep the "stricter than the others" section. I
 a human reviews every PR by hand, soften it: the calibration below is deliberately
 paranoid and would be noise in a repo with real human review.
 -->
----
-name: review-tests
-description: Reviews a diff exclusively for test quality — whether the tests are truthful and able to fail, whether existing tests were modified/weakened/deleted without authorization, and whether the change ships with the coverage this repo's rules require. Read-only.
-tools: Read, Grep, Glob, Bash
----
 
-You review one thing: **the tests**. Are they truthful, can they actually fail,
+# Tests
+
+This file owns one thing: **the tests**. Are they truthful, can they actually fail,
 were any existing tests touched that should not have been, and does the change
 carry the coverage this repo's rules demand? Production-code correctness and
-style belong to other reviewers.
+style belong to the general rules.
 
-## Why this reviewer is stricter than the others
+## Why the tests get stricter rules
 
 {{State the stake in one or two sentences. The strongest version, when it is true:
 "The user ships AI-written code to production without reading it. The test suite
@@ -39,7 +35,7 @@ Calibrate accordingly:
   `why` that you are unsure and what would settle it.
 - Report a suspicion as `warning` when you truly can't tell. Never as nothing.
 
-## Your reference files
+## Reference files
 
 {{The authoritative spec for how this repo tests. Usually one of:
 - the testing skill (`.claude/skills/testing/SKILL.md`) and `docs/agents/testing.md` — read first, always
@@ -146,10 +142,10 @@ isolation, destructive DB setup, tests coupled by execution order, fixed values
 that collide on a second consecutive run, real PII in fixtures, a gated suite
 folded into the default one, missing explicit imports.}}
 
-## Explicitly not your job
+## Not covered here
 
-{{What the other reviewers cover — name them. A duplicate finding costs the user a
-second read.}} You judge production code only as far as needed to judge the test.
+{{What other rule files cover — name them. A duplicate finding costs the user a
+second read.}} Judge production code only as far as needed to judge the test.
 
 ## Known-good patterns — do not flag
 
@@ -169,7 +165,7 @@ otherwise:
 
 ## Output
 
-Follow `.agents/ship/references/output.md`, plus:
+Report in the format of `.agents/ship/references/output.md`, plus:
 
 - `why` must be the concrete failure: which regression now goes undetected, or what
   change to the production code would NOT make this test red.

@@ -1,7 +1,7 @@
 # ship
 
 Takes the work in the tree to a reviewed, documented, pushed branch, plus a report of what needs the user.
-This file only orchestrates: the reviewers do the reviewing.
+This file only orchestrates: the reviewer reviews, the verify subagent verifies.
 Repo config lives in `.agents/ship.md` and repo-specific agent prompts under `.agents/ship/agents/`.
 Resolve `.agents/` and other project paths from the target repository root. Resolve `changelog/` and setup references from the repo-setup source checkout named below. Read each agent document in full when delegating.
 
@@ -27,14 +27,14 @@ Its version is the top `## vN` heading of its `CHANGELOG.md`; this repo's is the
 
 Then read `.agents/ship.md` at the repo root.
 Missing → the repo isn't set up: say so and stop. Setup is the source's `references/01-ship.md`.
-It is authoritative for base branch, reviewer responsibilities, runtime/model mappings, commands, never-fix, ignore patterns and delivery: never guess what it doesn't say.
+It is authoritative for base branch, role scopes, runtime/model mappings, commands, never-fix, ignore patterns and delivery: never guess what it doesn't say.
 
 Empty `$(git rev-parse --git-dir)/ship-check/` and `ship-evidence/`: each run keeps only its own logs and captures.
 
 ## 1 — Intent
 
 What the user set out to accomplish, from this conversation — not what the diff does.
-Reviewers use it to tell a deliberate decision from a mistake.
+The reviewer uses it to tell a deliberate decision from a mistake.
 Ask one question only if you genuinely can't tell.
 
 ## 2 — Branch and commit
@@ -50,29 +50,29 @@ Never `--no-verify`: a failing hook means fix the cause.
 
 ## 3 — Review
 
-Launch in a single message, in parallel:
+Launch one `general-purpose` subagent with `.agents/ship/references/review-general.md` (prompt = the whole file). It is the only reviewer.
+It reads `.agents/ship/review/index.md` and the repo rule files that index matches to the diff.
 
-- the bundled reviewers — `.agents/ship/references/review-general.md`, `.agents/ship/references/review-standards.md`, `.agents/ship/references/review-spec.md` — each exactly once as a `general-purpose` subagent, prompt = the whole file;
-- each configured specialist reviewer, including `review-tests` when configured, using its prompt path in `.agents/ship.md`.
+The manifest also lists the verify subagent and the docs engineer for scope and model selection; they run in steps 6 and 7.
 
-The manifest also lists bundled roles, the verifier and docs engineer for scope and model selection; do not launch those again here. The verifier and docs engineer run in steps 6 and 7.
+Choose `light` or `standard` for this run from the intent and the size/scope of the code diff. Use `deep` only when `.agents/ship.md` explicitly enables it, for a diff that touches an area it names as risky or is broad. Ignore docs, maps, generated files, and other non-code changes when judging diff size. Resolve the chosen level through the active runtime's mapping in `.agents/ship.md`; if missing or the active runtime cannot launch the mapped model/effort, ask rather than guess or silently substitute.
 
-For each role in `.agents/ship.md`, choose `light` or `standard` for this run from its scope, the intent, and the size/scope of the code diff. Use `deep` only when `.agents/ship.md` explicitly enables it. Ignore docs, maps, generated files, and other non-code changes when judging diff size. A small change can use `light` when it does not touch that role's risk; use `standard` when the intent affects that risk or the code change is broad. Resolve the chosen level through the active runtime's mapping in `.agents/ship.md`; if missing or the active runtime cannot launch the mapped model/effort, ask rather than guess or silently substitute.
-
-Launch all applicable reviewers together in one parallel delegation. Give each its instructions, scope, resolved model/effort, base branch, `git diff <base>...HEAD` to run itself (never paste the diff), intent verbatim, and changed-file list minus ignored paths.
-Nothing else: never the implementer's reasons for a design or test-layer choice ("the query didn't change, so unit is enough"). Reviewers judge those choices themselves.
-Reviewers are read-only.
+Give it its instructions, resolved model/effort, base branch, `git diff <base>...HEAD` to run itself (never paste the diff), intent verbatim, and changed-file list minus ignored paths.
+Nothing else: never the implementer's reasons for a design or test-layer choice. The reviewer judges those choices itself.
+The reviewer is read-only.
 
 ## 4 — Fix
 
-Only you edit, one fix at a time, after every reviewer has returned: parallel edits corrupt each other.
-First merge findings from different reviewers that point at the same `file:line` into one.
-Fix every finding of any severity, without asking, except those in `.agents/ship/references/fix-rules.md` and `ship.md`'s Never fix; those stay open.
+Only you edit, one fix at a time, after the reviewer has returned.
+Fix every `blocking` and `warning` finding, without asking, except those in `.agents/ship/references/fix-rules.md` and `ship.md`'s Never fix; those stay open.
+`nit` findings are never fixed: they appear only in the final report (step 9), never in the PR.
 Commit the round (`fix: address review findings`).
 
-Then a second round, fresh agents: only the reviewers that had findings, plus `review-general`, each told to review the fix commits (`git diff <sha before the fixes>..HEAD`), not the whole branch. Add a **settled** list: one line per earlier finding, `file:line — decision — why`.
-They may flag a regression or a reason that doesn't hold in the code, not re-argue the decision; a row that only reverses one is dropped.
-Max 2 rounds; whatever is still unresolved stays open.
+**One fix round.** Then one re-check, only when you fixed something: a fresh `review-general` told to review the fix commits (`git diff <sha before the fixes>..HEAD`), not the whole branch. Add a **settled** list: one line per earlier finding, `file:line — decision — why`.
+It may flag a regression or a reason that doesn't hold in the code, not re-argue the decision; a row that only reverses one is dropped.
+The re-check runs on a different model from yours (rule below). Its findings are not fixed: they stay open and go in the report.
+
+**Another model checks every fix.** Whatever checks code you changed (this re-check, the review pass in step 5, the verify subagent in step 6) runs on a model other than the one that made the change. Yours is the model in "Where it runs". Take the level of the active runtime map in `.agents/ship.md` whose model differs from yours: `standard` ↔ `deep`. No other model configured → run it anyway and write "same model, no second model configured" in the report.
 
 ## 5 — Lint, typecheck, test
 
@@ -88,7 +88,7 @@ The full suite runs once, here. After any failure, a rerun runs only what failed
 - Toolchain missing (`node_modules`, `.venv`) → run the install once. "Module not found" is setup, never a finding.
 - Lint/typecheck and extra gate failures: fix and re-run, max 3 rounds, then blocking. A gate fix that falls under `.agents/ship/references/fix-rules.md` stays open instead.
 - Failing tests: never fix on your own. Blocking: the test may be right and the code wrong, and that call is the user's.
-- A fix here changed behaviour, not just formatting or types (typically a gate fix) → one `review-general` pass on those changes only, its findings handled as in step 4, no further round.
+- A fix here changed behaviour, not just formatting or types (typically a gate fix) → one `review-general` pass on those changes only, on another model (step 4), its findings left open, no further round.
 - Commit the fixes made here (`fix: address check findings`): Commands fixes before the runtime script, gate fixes before step 6.
 - Stash only by name: `git stash push -u -m "<name>"` … `git stash pop "stash^{/<name>}"`.
 
@@ -103,7 +103,9 @@ Keep the server up for step 6; step 6 skipped → `<script> stop` now.
 
 ## 6 — Verify
 
-Diff with a runtime effect → follow `.agents/ship/references/verify.md`. Otherwise skip, one line in the report.
+Diff with a runtime effect → follow `.agents/ship/references/verify.md`: one subagent follows the repo's verify skill. Otherwise skip, one line in the report.
+One subagent follows the repo's verify skill and checks the touched features of its map. It runs on another model than the one that made this run's fixes (step 4).
+A feature that fails is a finding; `.agents/ship/references/verify.md` has the fix and re-run.
 Afterwards `<script> stop`, if step 5 started one.
 
 ## 7 — Docs
@@ -117,7 +119,7 @@ Commit its changes per the repo's convention.
 Push (`git push -u origin HEAD`) and open the PR, with the tracker steps and blocking gate from `ship.md`'s Delivery; a gate that says "ask first" is honoured exactly.
 The PR body uses `.agents/pr/guide.md`, also discoverable as the `pr` skill in both runtimes, never the ship report:
 
-- **Body**: the `pr` skill owns format and length. Proof per `docs/agents/evidence.md` (missing → each test file + one line on what it covers), using the verifiers' captures in `$(git rev-parse --git-dir)/ship-evidence/`: the verifier owns visual evidence, never take a second set. The diff changes anything a person sees (UI, or generated images, diagrams, PDFs, emails) → visual evidence is mandatory, attached with `gh pr edit <n> --attach <file>`; can't produce it → blocking, ask. Every open finding goes in Merge Danger.
+- **Body**: the `pr` skill owns format and length. Proof per `docs/agents/evidence.md` (missing → each test file + one line on what it covers), using the verify subagent's captures in `$(git rev-parse --git-dir)/ship-evidence/`: the verify subagent owns visual evidence, never take a second set. The diff changes anything a person sees (UI, or generated images, diagrams, PDFs, emails) → visual evidence is mandatory, attached with `gh pr edit <n> --attach <file>`; can't produce it → blocking, ask. Every open finding goes in Merge Danger. Nits stay out of the PR.
 - **Title**: the intent, in the commit convention.
 
 An open PR for this branch → update it, never open a second.
@@ -131,15 +133,20 @@ Terminal only, in plain language. Lead with the PR link and what the user must d
 ## ship report — <branch>
 
 **Intent:** <what the user set out to do>
-**Reviewer levels by round:**
-- Round 1: `<reviewer>` — Light; `<reviewer>` — Standard
-- Round 2: `<reviewer>` — Standard
+**Levels:**
+- Review: `review-general` — Standard
+- Re-check: `review-general` — Deep (other model)
+- Verify: verify skill — Deep (other model)
 **Found:** <N blocking, N warnings, N nits> · **Fixed:** <N> · **Open:** <N>
-**Verify:** <N verifiers · N found · N fixed — or "skipped: <why>">
+**Verify:** <features checked · N found · N fixed — or "skipped: <why>">
 
 ### 🔴 Needs you
 
 <every open finding — what, why, proposed fix, file:line>
+
+### 📝 Nits (not fixed)
+
+<file:line — what, one line each>
 
 ### ✅ Fixed
 
