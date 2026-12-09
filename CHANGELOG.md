@@ -4,6 +4,8 @@ The top `## vN` heading is the current repo-setup version.
 One line per version; what changed and how a set-up repo catches up is in `changelog/vN.md`: copy for verbatim files, what changed and why for filled templates (adapted only where it fits the repo), fill for new ones.
 `/repo-setup-ship` reads the files of the versions a repo is missing and applies them on request.
 
+## v30 — 2026-12-09 — let-it-cook opens every worktree, other repositories included, with herdr-worktree-new inside Herdr
+
 ## v29 — 2026-12-08 — ship runs in a clean subagent; let-it-cook stops before ship; full suite only in ship; orchestration only in let-it-cook
 
 ## v28 — 2026-12-03 — Confirm and report the red-to-green test result
