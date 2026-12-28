@@ -1,7 +1,7 @@
 # Phase 3 — Testing & TDD
 
 Goal: the repo has (a) the non-negotiable TDD rule in CLAUDE.md, (b) a `tdd`
-skill for the red-green-refactor loop, (c) the generic `testing` skill (rules)
+skill for the red-green loop, (c) the generic `testing` skill (rules)
 plus `docs/agents/testing.md` (this repo's layers, commands, folders).
 
 ## 1. Discover the stack
@@ -13,6 +13,7 @@ CI). Then confirm with the user:
   `pnpm exec supabase start` + `.env.test` (+ pgTAP as a security layer, like
   a Next.js + Supabase repo); for other stacks ask what "real dependencies" means (docker
   compose db, testcontainers, none).
+- Worktrees: one test database each, or one shared stack? It fills the Isolation line of `docs/agents/testing.md`.
 - Trophy shape is the default: fat integration middle, thin E2E top, unit for
   pure logic. Layer decision rule: DB/state involved → integration; needs a
   browser to fail → E2E; otherwise unit.

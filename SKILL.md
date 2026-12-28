@@ -48,5 +48,6 @@ can say "run only the docs phase".
   Apply it to every file you generate or reshape, templates included.
 - All generated docs are English; keep the TDD rule block in Italian (it is
   quoted verbatim from the template).
+- A skill is installed once and every runtime reads that copy: a skill copied to only one of `.claude/skills/` and `.agents/skills/` gets a relative symlink in the other. A phase that copies it to both as ordinary files wins.
 - Never commit in the target repo unless asked; list the created files instead.
 - Every change to this repo is a new version: see this repo's `CLAUDE.md`.

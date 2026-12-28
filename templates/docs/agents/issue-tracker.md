@@ -20,7 +20,7 @@ multica issue create --title "..." --project {{PROJECT_ID}} --workspace-id {{WOR
   --description-stdin < body.md
 # Sub-issue: add --parent <parent-id>; ordered barrier groups via --stage N
 
-# Labels (additive — no wholesale-replace footgun)
+# Labels (additive)
 multica issue label add <issue> <label> --workspace-id {{WORKSPACE_ID}}
 multica issue label remove <issue> <label> --workspace-id {{WORKSPACE_ID}}
 

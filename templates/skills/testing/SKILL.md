@@ -36,7 +36,7 @@ Extra layers (e.g. pgTAP) and when to use them: `docs/agents/testing.md`.
 ## TDD workflow
 
 Pick the layer first (above), then follow the `tdd` skill.
-Bug fixes ALWAYS start with a failing regression test reproducing the bug.
+Bug fixes start with a failing regression test reproducing the bug.
 
 ## Naming
 
@@ -46,13 +46,13 @@ tenant"), never implementation-focused ("calls update with eq").
 ## Non-negotiable rules
 
 1. **Never weaken an existing test to go green.** Tests are contracts: if your change makes one fail, the default assumption is that your code is wrong — fix the code. Updating an existing test is fine only when the behaviour change is intentional (the task asks for it): rewrite the assertion to the new expected behaviour, taken from the task or spec, never from the code's output, and keep the case at least as strict as before. Say in the commit and the PR which test changed and why. A change to an existing test needs the user only when coverage is lost: an assertion or case removed, loosened or skipped without a behaviour change the task asks for. Adding asserts or cases never does. A move or merge doesn't when every removed assert has a matching one under the same setup (role, data, path); list `old file:line → new file:line`.
-2. **Never fake a test to make it pass.** This is the cardinal sin, in every form it takes:
+2. **Never fake a test to make it pass**, because a fake green hides the regression:
    - Never change an assertion to match the code's current (possibly buggy) output just to go green — verify the expected value is _correct_, from the spec or the user, not from what the code happens to return.
    - Never write tautological tests that cannot fail (`tdd` skill, Anti-patterns).
    - Never mock/stub the very thing under test, and never broaden a mock until the test stops touching real behavior.
    - Never swallow failures (`try/catch` around assertions, `.catch(() => {})`, loosening exact assertions into vacuous ones).
    - Every new test must be seen failing at least once (TDD red, or temporarily break the code/assertion) — a test never seen red proves nothing.
-   - If you can't make a test pass honestly, STOP and tell the user the truth: report the failing behavior. A red test reported honestly is worth infinitely more than a green lie.
+   - If you can't make a test pass honestly, stop and report the failing behavior to the user.
 3. **Never skip tests to get a green run.** A skipped test is a hidden regression.
 4. **Isolation by unique data, never by cleanup**: every integration/E2E test file provisions its own isolated data (unique IDs; per-tenant scoping, if any, in `docs/agents/testing.md`). No truncate, no reset between tests, no shared fixtures across files. Two consecutive runs must both pass.
 5. **Local stack only**: never point tests at hosted/production services. Never read `.env.local`.
@@ -63,11 +63,12 @@ tenant"), never implementation-focused ("calls update with eq").
 
 ## Parallel worktrees
 
-Several agents run tests at the same time in different worktrees: a run never shares mutable state with another run.
+Several agents run tests at the same time in different worktrees. `docs/agents/testing.md` → Isolation says whether each worktree has its own test database.
 
-- One test database per worktree, named from the worktree path, created and migrated on demand; never a fixed name.
+- Own database: named from the worktree path, created and migrated on demand; never a fixed name.
+- One shared database: DB-backed layers run from one worktree at a time.
 - One dev-server port per worktree for e2e; never a fixed port.
-- Integration tests run inside a transaction rolled back at the end (or on unique data when the code under test commits).
+- Integration tests run on uniquely named data and assert only on it, or inside a transaction rolled back at the end.
 - E2E tests create uniquely named data and assert only on it, never on global counts or empty states.
 
 ## Adding a test — quick checklist

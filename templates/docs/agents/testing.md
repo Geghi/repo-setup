@@ -23,4 +23,5 @@ Facts only: the rules live in the skill.
 
 ## Isolation
 
+Test database: {{one per worktree, named from its path / one shared stack, so DB-backed layers run from one worktree at a time. Delete if no layer uses a database.}}
 {{How test data is isolated here, e.g. "every file creates its own tenant via `createTestTenant()`; never query across tenants". Delete if nothing beyond the skill's rule.}}

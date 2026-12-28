@@ -4,6 +4,8 @@ The top `## vN` heading is the current repo-setup version.
 One line per version; what changed and how a set-up repo catches up is in `changelog/vN.md`: copy for verbatim files, what changed and why for filled templates (adapted only where it fits the repo), fill for new ones.
 `/repo-setup-ship` reads the files of the versions a repo is missing and applies them on request.
 
+## v32 — 2026-12-28 — test database per worktree or shared, unproven test suspicions follow the reviewer's rule, verify follows ship.md on the server, Claude and Codex read the same skills
+
 ## v31 — 2026-12-09 — ship has one reviewer with per-repo rule files, one fix round, a different model checks every fix, nits stay out of the PR, verify is pstack's verification skill, generated per repo
 
 ## v30 — 2026-12-09 — let-it-cook opens every worktree, other repositories included, with herdr-worktree-new inside Herdr

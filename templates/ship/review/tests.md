@@ -31,9 +31,7 @@ Calibrate accordingly:
 - **The burden of proof is on the diff, never on you.** You do not need to prove a
   test is fake to report it. If you cannot convince yourself it can fail for the
   behaviour it claims to pin, that is the finding.
-- **No benefit of the doubt.** Ambiguity resolves toward reporting. Say plainly in
-  `why` that you are unsure and what would settle it.
-- Report a suspicion as `warning` when you truly can't tell. Never as nothing.
+- Any other suspicion you cannot show follows `review-general.md`.
 
 ## Reference files
 
@@ -172,8 +170,7 @@ Report in the format of `.agents/ship/references/output.md`, plus:
 - `fix` for a gap: target test file + what it asserts.
 - `blocking` = an existing test was deleted or weakened (see 1), a
   test is faked or cannot fail, or one of the hard coverage rules above is
-  violated. `warning` = coverage or layer-choice concerns, and anything you suspect
-  but cannot confirm. `nit` = naming and structure.
+  violated. `warning` = coverage or layer-choice concerns. `nit` = naming and structure.
 - `needs_user: yes` only when coverage is lost, per the `testing` skill's rule 1.
   Added asserts or cases, and moves with every assert paired, are `needs_user: no`:
   `ship` writes them.

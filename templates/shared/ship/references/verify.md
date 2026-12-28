@@ -17,7 +17,7 @@ Prompt: the intent, the base branch, the changed-file list, and:
 
 - Follow the verify skill `<path>`: read its `SKILL.md` and, in its feature map, the index and the feature files the diff touches. Never edit code.
 - Drive each touched feature as a user does, with its Doctor first and its Cleanup last. A changed flow that no feature covers: check it from the diff and add one row "feature map lacks <flow>".
-- With a runtime script, use its server from step 5 on the port given; never start or stop it. Without one, follow the skill's Launch.
+- `.agents/ship.md` Verify says the skill launches its own app, or names no runtime script → follow the skill's Launch. Otherwise use the runtime script's server from step 5 on the port given; never start or stop it.
 - Save the captures in `$(git rev-parse --git-dir)/ship-evidence/` as well as the skill's own location. List the paths after the table, one caption line per capture; they are the PR's visual evidence.
 - Report in `.agents/ship/references/output.md`; a feature that fails is a finding whose `why` has the exact steps to reproduce. A step of the skill that no longer matches the app: a row "verify skill drift".
 - Never report a check you didn't run. Server unreachable or a dependency missing → one blocking row saying what is missing.

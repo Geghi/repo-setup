@@ -27,5 +27,4 @@ multica issue status <issue> cancelled --no-start
 ```
 
 Always pass `--no-start` when changing status during triage, so the change never
-enqueues an agent run. Labels are additive (`label add` / `label remove`) —
-there is no wholesale-replace footgun on update.
+enqueues an agent run. Labels are additive (`label add` / `label remove`).
