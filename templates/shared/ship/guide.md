@@ -12,7 +12,7 @@ Its model is the `standard` level of `.agents/ship.md`; `deep`, when enabled, fo
 The brief: the repo or worktree path, the intent verbatim, "read `.agents/ship/guide.md` and run steps 2–9", and nothing else about the implementation.
 The subagent cannot ask the user. Where a step says to ask, it returns the question with the report; the main thread asks and resumes the same subagent.
 The main thread shows the report as returned.
-No open question left and the worktree was leased with `treehouse` in this session → `treehouse return <path>`.
+No open question left, this session created the worktree and runs outside it → remove it (`orca worktree rm --worktree path:<path>`, or `git worktree remove <path>`), never `--force`.
 Already a subagent, or subagents cannot launch subagents here → run every step yourself.
 
 ## 0 — Version and config

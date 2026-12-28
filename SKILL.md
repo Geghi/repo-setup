@@ -14,13 +14,14 @@ can say "run only the docs phase".
    Also note per-phase state: ship is complete only when `.agents/ship.md`, the verify skill `.agents/skills/verify-<app>/` it names, the runtime script `.agents/ship.md` names, `.agents/ship/guide.md`, its references and configured agents, `.agents/pr/guide.md`, and both runtimes’ ordinary `skills/{repo-setup-ship,pr}/SKILL.md` entrypoints exist and point to their canonical guides.
    Inspect both legacy `skills/ship/` directories and `.claude/agents/ship/` for unresolved repo-owned files.
    Treat legacy or partial installations as incomplete and follow `references/01-ship.md` when the ship phase is selected. Tracker: `docs/agents/issue-tracker.md` + `.claude/skills/triage/`
-   present? `CLAUDE.md` present? tests configured? `docs/agents/evidence.md` present? A complete phase is skipped
+   present? `CLAUDE.md` present? tests configured? `docs/agents/evidence.md` present? `orca.yaml` and `.worktreeinclude` present? A complete phase is skipped
    unless the user asks to redo it.
-3. **Confirm phases.** Default: all four, in order. Ask once, up front, which to run:
+3. **Confirm phases.** Default: all five, in order. Ask once, up front, which to run:
    - **ship** → `references/01-ship.md`
    - **tracker (Multica)** → `references/02-tracker.md` (docs + the `to-tickets`/`triage` skills)
    - **testing/TDD** → `references/03-testing.md`
    - **docs + code map** → `references/04-docs.md`
+   - **Orca worktrees** → `references/05-orca.md`
 4. **Run each selected phase** by reading its reference file (paths relative to
    this skill's directory) and following it. Ask questions phase by phase, a few
    at a time — not a wall up front.
